@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>ClinicBot method</title>
+  <style>
+    :root { --ink: #17212b; --muted: #66727d; --line: #dce3e6; --card: #ffffff; --accent: #168a83; --soft: #eaf6f4; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #fbfbfa; color: var(--ink); font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    main { position: relative; width: 100%; height: 100%; padding: 58px 92px; }
+    .kicker { color: var(--muted); font-size: 25px; letter-spacing: .11em; text-transform: uppercase; }
+    h1 { margin: 18px 0 0; font-size: 54px; line-height: 1.08; letter-spacing: -.035em; }
+    .accent { color: var(--accent); }
+    .card { position: absolute; border: 2px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 10px 24px rgba(23, 33, 43, .05); }
+    .card h2 { margin: 0 0 14px; font-size: 28px; line-height: 1.1; }
+    .label { color: var(--muted); font-size: 19px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .body { color: #3c4954; font-size: 23px; line-height: 1.35; }
+    .question { left: 92px; top: 280px; width: 400px; padding: 28px; }
+    .question .body { margin-top: 18px; font-size: 25px; }
+    .guideline { left: 92px; top: 600px; width: 400px; padding: 27px 28px; }
+    .guideline ul { margin: 16px 0 0; padding-left: 25px; color: #3c4954; font-size: 22px; line-height: 1.55; }
+    .stage { left: 620px; width: 490px; min-height: 170px; padding: 25px 28px; opacity: 0; transform: translateY(22px); }
+    #stage1 { top: 278px; } #stage2 { top: 490px; } #stage3 { top: 685px; }
+    .stage .stage-num { display: inline-flex; width: 35px; height: 35px; align-items: center; justify-content: center; margin-right: 10px; border-radius: 50%; background: var(--accent); color: white; font-weight: 800; }
+    .stage h2 { display: inline; }
+    .stage p { margin: 15px 0 0; }
+    .pill-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .pill { padding: 7px 11px; border-radius: 9px; background: var(--soft); color: #216b67; font-size: 17px; font-weight: 700; }
+    .check { margin-top: 10px; color: #3c4954; font-size: 19px; line-height: 1.5; }
+    .check b { color: var(--accent); }
+    .answer { left: 1240px; top: 315px; width: 575px; min-height: 390px; padding: 30px; opacity: 0; transform: translateY(22px); }
+    .answer h2 { color: var(--accent); }
+    .answer .answer-copy { margin-top: 26px; font-size: 29px; line-height: 1.36; }
+    .trace { margin-top: 28px; padding-top: 18px; border-top: 2px solid var(--line); color: var(--muted); font-size: 19px; line-height: 1.5; }
+    .trace strong { color: var(--ink); }
+    .wire { position: absolute; left: 490px; width: 130px; height: 2px; background: var(--accent); transform-origin: left center; opacity: 0; }
+    #wire1 { top: 382px; } #wire2 { top: 594px; } #wire3 { top: 790px; }
+    .caption { position: absolute; left: 92px; right: 92px; bottom: 83px; color: var(--ink); font-size: 31px; font-weight: 600; letter-spacing: -.015em; }
+    footer { position: absolute; right: 92px; bottom: 35px; color: var(--muted); font-size: 16px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="kicker">ClinicBot <span class="accent">| method · guideline-structured RAG</span></div>
+    <h1>Make clinical answers <span class="accent">traceable</span>, not just plausible.</h1>
+
+    <section class="card question">
+      <div class="label">Clinician question</div>
+      <div class="body">A 45-year-old man has a fasting glucose of <b>130 mg/dL</b>. What should I do next?</div>
+    </section>
+    <section class="card guideline">
+      <div class="label">Structured guideline</div>
+      <ul><li>Diagnosis &amp; Classification</li><li>Recommendations</li><li>Diagnostic criteria tables</li><li>Supporting narrative</li></ul>
+    </section>
+
+    <div id="wire1" class="wire"></div><div id="wire2" class="wire"></div><div id="wire3" class="wire"></div>
+    <section id="stage1" class="card stage"><span class="stage-num">1</span><h2>Route the question</h2><p class="body">An LLM-based classifier maps the question to <b>Diagnosis &amp; Classification of Diabetes</b>.</p></section>
+    <section id="stage2" class="card stage"><span class="stage-num">2</span><h2>Prioritize evidence</h2><div class="pill-row"><span class="pill">1 Recommendations</span><span class="pill">2 Criteria tables</span><span class="pill">3 Supporting text</span></div></section>
+    <section id="stage3" class="card stage"><span class="stage-num">3</span><h2>Validate every claim</h2><div class="check"><b>Claim</b> - recommendation ID &nbsp; <b>Number</b> - exact table value &nbsp; <b>No evidence</b> - refuse</div></section>
+
+    <section id="answer" class="card answer"><div class="label">ClinicBot answer + citations</div><div class="answer-copy">FPG of <b>130 mg/dL</b> indicates impaired fasting glucose (prediabetes).<br>Confirm the diagnosis with an <b>A1C test</b> or <b>2-hour OGTT</b>.</div><div class="trace"><strong>Supporting evidence</strong><br>Recommendation 2.1a · diagnostic criteria table · source attribution preserved</div></section>
+    <div id="caption" class="caption"></div>
+    <footer>ClinicBot paper, Figure 1 and Section 3.1 · diagram simplified from the reported architecture</footer>
+  </main>
+  <script>
+    const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
+    const ease = (value) => { const x = clamp(value); return x * x * (3 - 2 * x); };
+    const reveal = (element, start, end, time) => { const opacity = ease((time - start) / (end - start)); element.style.opacity = opacity; element.style.transform = `translateY(${22 * (1 - opacity)}px)`; };
+    window.render = (t) => {
+      const time = Math.max(0, t);
+      const stage1 = document.getElementById("stage1");
+      const stage2 = document.getElementById("stage2");
+      const stage3 = document.getElementById("stage3");
+      const answer = document.getElementById("answer");
+      reveal(stage1, 2.1, 3.2, time); reveal(stage2, 5.0, 6.1, time); reveal(stage3, 8.1, 9.2, time); reveal(answer, 11.5, 12.8, time);
+      ["wire1", "wire2", "wire3"].forEach((id, index) => { const wire = document.getElementById(id); const opacity = ease((time - (index * 3.0 + 2.9)) / .8); wire.style.opacity = opacity; wire.style.transform = `scaleX(${clamp((time - (index * 3.0 + 2.9)) / .8)})`; });
+      const caption = document.getElementById("caption");
+      caption.textContent = time < 3.5 ? "Start with the clinician's question, not a black-box answer." : time < 6.7 ? "Route the question to the guideline section that can answer it." : time < 9.8 ? "Retrieve recommendations before criteria tables, then supporting text." : time < 13.7 ? "Keep provenance, thresholds, and refusal behavior explicit." : "The final answer is concise, cited, and traceable to the guideline.";
+    };
+    window.render(0);
+  </script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/tools/paper-anim/.venv
 /.pnp
 .pnp.js
 
