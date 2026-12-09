@@ -225,6 +225,19 @@ export const PUBLICATIONS = [
     authors: "N.Nananukul, M.Kejriwal",
     link: "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=h_YWvdAAAAAJ&citation_for_view=h_YWvdAAAAAJ:W7OEmFMy1HYC",
     image: publicationImage("jama.png"),
+    // Clips for the card's "Preview" button. They open in a separate player.
+    preview: [
+      {
+        label: "Method",
+        src: publicationImage("jama/jama-method.mp4"),
+        poster: publicationImage("jama/jama-method.png"),
+      },
+      {
+        label: "Results",
+        src: publicationImage("jama/jama-results.mp4"),
+        poster: publicationImage("jama/jama-results.png"),
+      },
+    ],
     extraLinks: [
       { type: "news", url: "https://jamanetwork.altmetric.com/details/177474306/news" },
       { type: "article", url: "https://www.isi.edu/news/76579/where-doctors-go-using-data-to-map-where-physicians-start-their-careers/" },

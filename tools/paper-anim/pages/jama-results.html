@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>Physician practice locations: results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=block" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #16212b; --body: #3c4954; --muted: #6b7783; --faint: #a9b3ba;
+      --line: #d9e0e4; --wash: #eef1f3; --accent: #c2410c; --accent-ink: #9a3412; --soft: #fdeee6; --slate: #4b5b6a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #ffffff; color: var(--ink); font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+    main { position: relative; width: 1920px; height: 1080px; }
+    .accent { color: var(--accent); }
+    .caps { font-size: 22px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+
+    .kicker { position: absolute; left: 96px; top: 52px; font-size: 28px; font-weight: 600; color: var(--muted); }
+    h1 { position: absolute; left: 96px; top: 92px; margin: 0; font-size: 56px; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
+
+    .card { position: absolute; border: 2px solid var(--line); border-radius: 24px; background: #fff; }
+    .card > .caps { position: absolute; left: 32px; top: 28px; }
+
+    /* Card A: medical school rank */
+    #school { left: 96px; top: 196px; width: 820px; height: 408px; }
+    .headline { position: absolute; left: 32px; top: 64px; display: flex; align-items: center; gap: 26px; }
+    .headline .big { font-size: 128px; font-weight: 800; line-height: 1.05; letter-spacing: -.05em; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .headline .what { font-size: 30px; font-weight: 600; line-height: 40px; color: var(--ink); white-space: nowrap; }
+    .headline .what small { display: block; font-size: 24px; font-weight: 400; color: var(--muted); }
+    .or { position: absolute; left: 32px; width: 756px; height: 44px; }
+    .or .name { position: absolute; left: 0; top: 6px; font-size: 25px; font-weight: 600; color: var(--body); white-space: nowrap; }
+    .or .track { position: absolute; left: 216px; top: 8px; width: 290px; height: 28px; border-radius: 8px; background: var(--wash); }
+    .or .fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 8px; }
+    .or .ci { position: absolute; top: 12px; height: 4px; border-radius: 2px; background: var(--ink); }
+    .or .ci::before, .or .ci::after { content: ""; position: absolute; top: -7px; width: 4px; height: 18px; border-radius: 2px; background: var(--ink); }
+    .or .ci::before { left: 0; }
+    .or .ci::after { right: 0; }
+    .or .value { position: absolute; left: 526px; top: 5px; font-size: 26px; font-weight: 700; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .or .value small { font-size: 23px; font-weight: 400; color: var(--muted); }
+
+    /* Card B: specialties */
+    #specialty { left: 96px; top: 628px; width: 820px; height: 262px; }
+    .spec { position: absolute; left: 32px; width: 756px; height: 56px; }
+    .spec .year { position: absolute; left: 0; top: 9px; font-size: 28px; font-weight: 700; color: var(--body); }
+    .spec .tiles { position: absolute; left: 96px; top: 12px; }
+    .spec .tiles i { position: absolute; top: 0; width: 32px; height: 32px; border: 2px solid var(--line); border-radius: 9px; background: #fff; }
+    .spec .tiles i b { position: absolute; inset: -2px; border-radius: 9px; background: var(--accent); }
+    .spec .count { position: absolute; left: 620px; top: 3px; font-size: 36px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .spec .count small { font-size: 26px; font-weight: 600; color: var(--muted); }
+
+    /* Card C: density by deprivation decile */
+    #density { left: 940px; top: 196px; width: 884px; height: 694px; }
+    #density .sub { position: absolute; left: 32px; top: 62px; font-size: 25px; color: var(--muted); white-space: nowrap; }
+    .plot { position: absolute; left: 32px; width: 820px; }
+    .plot .title { position: absolute; left: 86px; top: 0; font-size: 27px; font-weight: 700; white-space: nowrap; }
+    .plot svg { position: absolute; left: 0; top: 40px; overflow: visible; }
+    .plot text { font-family: Inter, sans-serif; font-size: 22px; fill: #6b7783; }
+    .xaxis { position: absolute; left: 32px; top: 648px; width: 820px; padding-left: 86px; text-align: center; font-size: 23px; color: var(--muted); white-space: nowrap; }
+
+    .caption { position: absolute; left: 96px; right: 96px; top: 926px; text-align: center; font-size: 38px; font-weight: 500; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+    footer { position: absolute; left: 96px; right: 96px; top: 1024px; text-align: center; font-size: 21px; color: var(--muted); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="kicker">Physician practice locations · Results</div>
+    <h1>Who starts practicing in <span class="accent">deprived areas</span>?</h1>
+
+    <section id="school" class="card">
+      <div class="caps">Top-20 medical school graduates · 2015</div>
+      <div class="headline">
+        <div class="big"><span id="pct">0</span>%</div>
+        <div class="what">lower odds of practicing<br>in a deprived area<small>83,833 newly licensed physicians</small></div>
+      </div>
+      <div id="orRows"></div>
+    </section>
+
+    <section id="specialty" class="card">
+      <div class="caps">Specialties with lower odds than primary care</div>
+      <div id="specRows"></div>
+    </section>
+
+    <section id="density" class="card">
+      <div class="caps">Physicians per 1,000,000 residents · 2015</div>
+      <div class="sub">by how deprived the neighborhood is</div>
+      <div id="plotTop" class="plot" style="top:112px"></div>
+      <div id="plotOther" class="plot" style="top:366px"></div>
+      <div class="xaxis">ADI decile: least deprived → most deprived</div>
+    </section>
+
+    <div id="caption" class="caption"></div>
+    <footer>Nananukul &amp; Kejriwal, JAMA Network Open 2025;8(5):e2512474 · odds ratios from the Table · points and trend lines redrawn approximately from the Figure</footer>
+  </main>
+
+  <script>
+    // ---------- deterministic helpers: everything is a pure function of t ----------
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+    const easeOut = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+    const ramp = (t, start, dur) => ease((t - start) / dur);
+    const $ = (id) => document.getElementById(id);
+    const show = (el, opacity) => { el.style.opacity = opacity; };
+    const NS = "http://www.w3.org/2000/svg";
+    const svgEl = (name, attrs) => { const el = document.createElementNS(NS, name); Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value)); return el; };
+
+    // ---------- numbers ----------
+    // Odds ratios and 95% CIs: Table, "Top 20 medical schools, yes (reference, no)".
+    const OR_ROWS = [
+      { name: "Other schools", or: 1, label: "1.00", note: "reference", color: "#93a1ad", start: 0.5 },
+      { name: "Top 20 · 2015", or: 0.48, ci: [0.43, 0.54], label: "0.48", note: "(0.43–0.54)", color: "#c2410c", start: 1.0 },
+      { name: "Top 20 · 2020", or: 0.50, ci: [0.41, 0.61], label: "0.50", note: "(0.41–0.61)", color: "#e08a5f", start: 3.8 },
+    ];
+    const TRACK = 290;
+    const orRows = OR_ROWS.map((row, index) => {
+      const el = document.createElement("div");
+      el.className = "or";
+      el.style.top = `${232 + index * 54}px`;
+      el.innerHTML = `<div class="name">${row.name}</div><div class="track"><div class="fill" style="background:${row.color}"></div>${row.ci ? `<div class="ci" style="left:${row.ci[0] * TRACK}px;width:${(row.ci[1] - row.ci[0]) * TRACK}px"></div>` : ""}</div><div class="value">${row.label} <small>${row.note}</small></div>`;
+      $("orRows").append(el);
+      return { el, fill: el.querySelector(".fill"), ci: el.querySelector(".ci"), value: el.querySelector(".value"), row };
+    });
+
+    // Specialties with an odds ratio below 1 against primary care: 11 of 13 (2015), 8 of 13 (2020).
+    const SPEC_ROWS = [{ year: "2015", lower: 11, start: 11.2 }, { year: "2020", lower: 8, start: 12.5 }];
+    const specRows = SPEC_ROWS.map((row, index) => {
+      const el = document.createElement("div");
+      el.className = "spec";
+      el.style.top = `${84 + index * 76}px`;
+      let tiles = "";
+      for (let i = 0; i < 13; i += 1) tiles += `<i style="left:${i * 39}px">${i < row.lower ? "<b></b>" : ""}</i>`;
+      el.innerHTML = `<div class="year">${row.year}</div><div class="tiles">${tiles}</div><div class="count"><span class="n">0</span> <small>of 13</small></div>`;
+      $("specRows").append(el);
+      return { el, marks: [...el.querySelectorAll("b")], n: el.querySelector(".n"), row };
+    });
+
+    // Physician density by ADI decile, 2015 (read approximately from Figure panels A and B).
+    const PLOT_W = 730;
+    const PLOT_H = 188;
+    const PLOT_X = 86;
+    const makePlot = (host, config) => {
+      const title = document.createElement("div");
+      title.className = "title";
+      title.style.color = config.color;
+      title.textContent = config.title;
+      const svg = svgEl("svg", { width: 820, height: PLOT_H + 34, viewBox: `0 0 820 ${PLOT_H + 34}` });
+      const x = (decile) => PLOT_X + ((decile - 0.5) / 10) * PLOT_W;
+      const y = (value) => PLOT_H - ((value - config.min) / (config.max - config.min)) * PLOT_H;
+      const zone = svgEl("rect", { x: x(8.5), y: 0, width: x(10.5) - x(8.5), height: PLOT_H, rx: 10, fill: "rgba(194, 65, 12, 0.10)" });
+      const zoneText = svgEl("text", { x: x(9.5), y: PLOT_H - 14, "text-anchor": "middle", style: "fill:#c2410c;font-weight:700" });
+      zoneText.textContent = "deprived";
+      svg.append(zone, zoneText);
+      config.ticks.forEach((tick) => {
+        svg.append(svgEl("line", { x1: PLOT_X, x2: PLOT_X + PLOT_W, y1: y(tick), y2: y(tick), stroke: "#e6eaed", "stroke-width": 2 }));
+        const label = svgEl("text", { x: PLOT_X - 14, y: y(tick) + 8, "text-anchor": "end" });
+        label.textContent = tick;
+        svg.append(label);
+      });
+      if (config.deciles) {
+        for (let decile = 1; decile <= 10; decile += 1) {
+          const label = svgEl("text", { x: x(decile), y: PLOT_H + 30, "text-anchor": "middle" });
+          label.textContent = decile;
+          svg.append(label);
+        }
+      }
+      const trend = svgEl("line", { x1: x(1), y1: y(config.trend[0]), x2: x(1), y2: y(config.trend[0]), stroke: config.color, "stroke-width": 5, "stroke-linecap": "round" });
+      svg.append(trend);
+      const points = config.points.map((value, index) => {
+        const point = svgEl("circle", { cx: x(index + 1), cy: y(value), r: 0, fill: config.color, stroke: "#fff", "stroke-width": 3 });
+        svg.append(point);
+        return point;
+      });
+      host.append(title, svg);
+      return { zone, zoneText, trend, points, x, y, config, title };
+    };
+    const plotTop = makePlot($("plotTop"), {
+      title: "Top-ranked schools", color: "#c2410c", min: 3, max: 6.3, ticks: [3, 4, 5, 6],
+      points: [5.62, 4.22, 4.72, 5.95, 3.44, 4.28, 3.95, 4.65, 4.02, 5.13], trend: [4.9, 4.3], start: 6.2,
+    });
+    const plotOther = makePlot($("plotOther"), {
+      title: "Other schools", color: "#4b5b6a", min: 100, max: 255, ticks: [100, 150, 200, 250],
+      points: [173, 157, 135, 154, 155, 150, 153, 160, 193, 243], trend: [140, 195], start: 8.8, deciles: true,
+    });
+    const drawPlot = (plot, t) => {
+      const start = plot.config.start;
+      plot.points.forEach((point, index) => {
+        const grown = clamp((t - (start + index * 0.11)) / 0.3);
+        point.setAttribute("r", 10 * (easeOut(grown) + 0.25 * Math.sin(Math.PI * grown) * (1 - grown)));
+      });
+      const drawn = ease((t - (start + 1.25)) / 0.85);
+      plot.trend.setAttribute("x2", plot.x(1 + 9 * drawn));
+      plot.trend.setAttribute("y2", plot.y(plot.config.trend[0] + (plot.config.trend[1] - plot.config.trend[0]) * drawn));
+      plot.trend.style.opacity = drawn > 0 ? 1 : 0;
+    };
+
+    const BEATS = [0, 3.6, 6.0, 8.6, 11.0, 14.5];
+    const CAPTIONS = [
+      "In 2015, top-20 graduates had 52% lower odds of starting in a deprived area.",
+      "The 2020 cohort showed the same gap: odds ratio 0.50.",
+      "Per million residents, top-ranked graduates thin out as deprivation rises.",
+      "Graduates of other schools show the opposite trend.",
+      "Most specialties also had lower odds than primary care: 11 of 13 in 2015, 8 in 2020.",
+    ];
+
+    window.render = (time) => {
+      const t = Math.max(0, time);
+
+      // Card A: odds ratios for top-20 graduates.
+      show($("school"), ramp(t, 0.1, 0.4));
+      $("pct").textContent = Math.round(52 * easeOut((t - 1.0) / 1.3));
+      orRows.forEach((item) => {
+        const grown = easeOut((t - item.row.start) / 1.0);
+        item.fill.style.width = `${item.row.or * TRACK * grown}px`;
+        if (item.ci) show(item.ci, ramp(t, item.row.start + 0.9, 0.3));
+        show(item.value, ramp(t, item.row.start + 0.7, 0.3));
+        show(item.el, item.row.start > 3 ? 0.38 + 0.62 * ramp(t, 3.6, 0.4) : ramp(t, item.row.start - 0.2, 0.3));
+      });
+
+      // Card C: density by deprivation decile.
+      show($("density"), ramp(t, 0.5, 0.6) * (0.38 + 0.62 * ramp(t, 6.0, 0.4)));
+      show($("plotOther"), 0.38 + 0.62 * ramp(t, 8.6, 0.4));
+      drawPlot(plotTop, t);
+      drawPlot(plotOther, t);
+
+      // Card B: specialties.
+      show($("specialty"), ramp(t, 0.7, 0.6) * (0.38 + 0.62 * ramp(t, 11.0, 0.4)));
+      specRows.forEach((item) => {
+        let filled = 0;
+        item.marks.forEach((mark, index) => {
+          const grown = clamp((t - (item.row.start + index * 0.085)) / 0.25);
+          mark.style.opacity = ease(grown * 1.5);
+          mark.style.transform = `scale(${0.6 + 0.4 * easeOut(grown)})`;
+          if (grown > 0.4) filled += 1;
+        });
+        item.n.textContent = filled;
+      });
+
+      // Caption: one line per beat.
+      let beat = 0;
+      while (beat < CAPTIONS.length - 1 && t >= BEATS[beat + 1]) beat += 1;
+      const caption = $("caption");
+      caption.textContent = CAPTIONS[beat];
+      const fadeOut = beat < CAPTIONS.length - 1 ? 1 - ramp(t, BEATS[beat + 1] - 0.22, 0.2) : 1;
+      show(caption, Math.min(ramp(t, BEATS[beat] + 0.02, 0.25), fadeOut));
+    };
+
+    ["400", "500", "600", "700", "800"].forEach((weight) => { if (document.fonts) document.fonts.load(`${weight} 30px Inter`); });
+    window.render(0);
+  </script>
+</body>
+</html>

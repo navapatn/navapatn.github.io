@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>Physician practice locations: method</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=block" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #16212b; --body: #3c4954; --muted: #6b7783; --faint: #a9b3ba;
+      --line: #d9e0e4; --wash: #eef1f3; --accent: #c2410c; --accent-ink: #9a3412; --soft: #fdeee6; --slate: #4b5b6a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #ffffff; color: var(--ink); font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+    main { position: relative; width: 1920px; height: 1080px; }
+    .accent { color: var(--accent); }
+    .caps { font-size: 22px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+
+    .kicker { position: absolute; left: 96px; top: 52px; font-size: 28px; font-weight: 600; color: var(--muted); }
+    h1 { position: absolute; left: 96px; top: 92px; margin: 0; font-size: 56px; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
+
+    /* Data sources */
+    .sources { position: absolute; left: 96px; top: 186px; width: 1728px; height: 112px; display: flex; align-items: center; border: 2px solid var(--line); border-radius: 20px; background: #fff; }
+    .sources .caps { flex: none; width: 230px; padding-left: 32px; }
+    .source .name { font-size: 30px; font-weight: 600; line-height: 38px; color: var(--ink); white-space: nowrap; }
+    .source .what { font-size: 24px; line-height: 32px; color: var(--muted); white-space: nowrap; }
+    .plus { flex: none; width: 96px; text-align: center; font-size: 44px; font-weight: 500; color: var(--faint); }
+
+    /* Pipeline */
+    .chip { position: absolute; top: 322px; width: 396px; height: 76px; }
+    .chip .state { position: absolute; inset: 0; display: flex; align-items: center; gap: 16px; padding: 0 22px; border: 2px solid var(--line); border-radius: 18px; font-size: 32px; font-weight: 700; letter-spacing: -.01em; }
+    .chip .num { display: flex; flex: none; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 50%; font-size: 24px; font-weight: 800; }
+    .chip .idle { background: #fff; color: var(--faint); }
+    .chip .idle .num { border: 2px solid var(--line); color: var(--faint); }
+    .chip .active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .chip .active .num { background: #fff; color: var(--accent); }
+    .chip .done { background: var(--soft); border-color: #f3c3a8; color: var(--accent-ink); }
+    .chip .done .num { background: var(--accent); }
+    .arrow { position: absolute; top: 322px; width: 48px; height: 76px; }
+    .arrow svg { position: absolute; left: 6px; top: 26px; }
+
+    /* Workspace */
+    .panel { position: absolute; left: 96px; top: 426px; width: 1728px; height: 480px; border: 2px solid var(--line); border-radius: 24px; background: #fff; }
+    .divider { position: absolute; left: 864px; top: 30px; bottom: 30px; width: 2px; background: var(--line); }
+    .col { position: absolute; top: 30px; width: 792px; height: 420px; }
+    .col.left { left: 36px; }
+    .col.right { left: 900px; }
+    .layer { position: absolute; inset: 0; }
+
+    /* One physician record */
+    .field { position: absolute; left: 0; width: 792px; height: 58px; }
+    .field .fill { position: absolute; inset: 3px -14px; border-radius: 12px; background: var(--soft); }
+    .field .rule { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--wash); }
+    .field .key { position: absolute; left: 0; top: 13px; font-size: 26px; color: var(--muted); white-space: nowrap; }
+    .field .val { position: absolute; left: 330px; top: 11px; font-size: 28px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+    .field .val.todo { color: var(--faint); font-weight: 500; }
+    .field .val.hot { color: var(--accent-ink); font-weight: 700; }
+
+    /* Deprivation scale */
+    .factors { position: absolute; left: 0; top: 40px; font-size: 25px; color: var(--muted); white-space: nowrap; }
+    .bar { position: absolute; left: 0; top: 176px; width: 792px; height: 40px; border-radius: 20px; background: linear-gradient(90deg, #eef1f3 0%, #f8ddcf 55%, #e98d62 100%); }
+    .zone { position: absolute; left: 633.6px; top: 168px; width: 158.4px; height: 56px; border: 4px solid var(--accent); border-radius: 22px; background: rgba(194, 65, 12, .1); }
+    .cut { position: absolute; left: 631.6px; top: 160px; width: 4px; height: 72px; border-radius: 2px; background: var(--accent); }
+    .tick { position: absolute; top: 232px; width: 80px; margin-left: -40px; text-align: center; font-size: 24px; font-weight: 500; color: var(--muted); }
+    .zone-label { position: absolute; right: 0; top: 274px; font-size: 25px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+    .marker { position: absolute; top: 92px; width: 0; height: 84px; }
+    .marker .bubble { position: absolute; left: -52px; top: 0; width: 104px; height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: var(--ink); color: #fff; font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .marker .stem { position: absolute; left: -2px; top: 54px; width: 4px; height: 34px; background: var(--ink); }
+    .marker .dot { position: absolute; left: -11px; top: 93px; width: 22px; height: 22px; border: 4px solid #fff; border-radius: 50%; background: var(--ink); }
+    .outcome { position: absolute; left: 0; top: 332px; display: flex; align-items: center; gap: 22px; }
+    .outcome .pill { display: flex; align-items: center; gap: 12px; height: 68px; padding: 0 28px 0 22px; border-radius: 34px; background: var(--accent); color: #fff; font-size: 32px; font-weight: 700; white-space: nowrap; transform-origin: left center; }
+    .outcome .note { font-size: 25px; color: var(--muted); white-space: nowrap; }
+
+    /* Cohort and regression */
+    .cohort { position: absolute; left: 0; top: 34px; display: flex; align-items: baseline; gap: 20px; }
+    .cohort .n { font-size: 76px; font-weight: 800; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+    .cohort .of { font-size: 28px; font-weight: 500; color: var(--body); white-space: nowrap; }
+    .dots { position: absolute; left: 0; top: 122px; width: 792px; height: 72px; }
+    .dots i { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--line); }
+    .dots i b { position: absolute; inset: 0; border-radius: 50%; background: var(--slate); }
+    .reg-label { position: absolute; left: 0; top: 220px; }
+    .factor { position: absolute; left: 0; width: 336px; height: 48px; display: flex; align-items: center; padding: 0 18px; border: 2px solid var(--line); border-radius: 12px; background: #fff; font-size: 25px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+    .stub { position: absolute; left: 336px; width: 30px; height: 3px; background: #c3ccd2; transform-origin: left center; }
+    .trunk { position: absolute; left: 364px; top: 280px; width: 3px; height: 119px; background: #c3ccd2; transform-origin: center top; }
+    .feed { position: absolute; left: 366px; top: 338px; width: 74px; height: 3px; background: #c3ccd2; transform-origin: left center; }
+    .feed-head { position: absolute; left: 428px; top: 328px; }
+    .result { position: absolute; left: 452px; top: 258px; width: 340px; height: 160px; padding: 22px 24px; border: 3px solid var(--accent); border-radius: 18px; background: var(--soft); transform-origin: left center; }
+    .result .caps { color: var(--accent); }
+    .result .what { margin-top: 10px; font-size: 28px; font-weight: 700; line-height: 36px; color: var(--accent-ink); }
+
+    .caption { position: absolute; left: 96px; right: 96px; top: 926px; text-align: center; font-size: 38px; font-weight: 500; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+    footer { position: absolute; left: 96px; right: 96px; top: 1024px; text-align: center; font-size: 21px; color: var(--muted); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="kicker">Physician practice locations · Method</div>
+    <h1>From a Medicare record to a <span class="accent">neighborhood deprivation</span> score</h1>
+
+    <section class="sources">
+      <div class="caps">Open data</div>
+      <div id="srcA" class="source"><div class="name">CMS National Downloadable File</div><div class="what">newly licensed physicians, 2015 and 2020</div></div>
+      <div id="srcPlus" class="plus">+</div>
+      <div id="srcB" class="source"><div class="name">ADI Neighborhood Atlas</div><div class="what">neighborhood socioeconomic disadvantage</div></div>
+    </section>
+
+    <div id="pipe"></div>
+
+    <section class="panel">
+      <div class="divider"></div>
+
+      <div id="record" class="col left">
+        <div class="caps">One newly licensed physician · 2015</div>
+        <div id="fields"></div>
+      </div>
+
+      <div class="col right">
+        <div id="scale" class="layer">
+          <div class="caps">Area Deprivation Index · national percentile</div>
+          <div class="factors">income · education · employment · housing quality</div>
+          <div class="bar"></div>
+          <div id="zone" class="zone"></div>
+          <div id="cut" class="cut"></div>
+          <div class="tick" style="left:0">0</div><div class="tick" style="left:158.4px">20</div><div class="tick" style="left:316.8px">40</div><div class="tick" style="left:475.2px">60</div><div class="tick" style="left:633.6px">80</div><div class="tick" style="left:792px">100</div>
+          <div id="zoneLabel" class="zone-label">deprived area: 80th percentile and above</div>
+          <div id="marker" class="marker"><div class="bubble" id="bubble">0</div><div class="stem"></div><div class="dot"></div></div>
+          <div class="outcome">
+            <div id="pill" class="pill"><svg width="28" height="28" viewBox="0 0 26 26"><path d="M5 13.5l5.2 5.2L21 8" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Deprived area: yes</div>
+            <div id="pillNote" class="note">the outcome for this physician</div>
+          </div>
+        </div>
+
+        <div id="model" class="layer">
+          <div class="caps">Every newly licensed physician</div>
+          <div class="cohort"><div class="n" id="cohortN">0</div><div class="of">in the 2015 cohort</div></div>
+          <div id="dots" class="dots"></div>
+          <div id="regLabel" class="caps reg-label">Regression on each physician&rsquo;s characteristics</div>
+          <div class="factor" style="top:256px">Gender</div>
+          <div class="factor" style="top:314px">Specialty group</div>
+          <div class="factor" style="top:372px">Top-20 medical school</div>
+          <div class="stub" style="top:279px"></div><div class="stub" style="top:337px"></div><div class="stub" style="top:395px"></div>
+          <div id="trunk" class="trunk"></div>
+          <div id="feed" class="feed"></div>
+          <svg id="feedHead" class="feed-head" width="22" height="24" viewBox="0 0 22 24"><path d="M6 4l10 8-10 8" fill="none" stroke="#c3ccd2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div id="result" class="result"><div class="caps">Estimates</div><div class="what">Odds of practicing in a deprived area</div></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="caption" class="caption"></div>
+    <footer>Nananukul &amp; Kejriwal, JAMA Network Open 2025;8(5):e2512474 · the example physician and the 86th-percentile score are made up for illustration</footer>
+  </main>
+
+  <script>
+    // ---------- deterministic helpers: everything is a pure function of t ----------
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+    const easeOut = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+    const ramp = (t, start, dur) => ease((t - start) / dur);
+    const $ = (id) => document.getElementById(id);
+    const show = (el, opacity) => { el.style.opacity = opacity; };
+    const pop = (el, t, start, dur = 0.4) => {
+      const x = clamp((t - start) / dur);
+      el.style.opacity = ease(x * 1.6);
+      el.style.transform = `scale(${0.86 + 0.14 * easeOut(x) + 0.05 * Math.sin(Math.PI * x) * (1 - x)})`;
+    };
+    const slideIn = (el, t, start, dur = 0.55) => {
+      el.style.opacity = ease((t - start) / (dur * 0.7));
+      el.style.transform = `translateX(${-40 * (1 - easeOut((t - start) / dur))}px)`;
+    };
+    const commas = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+    // ---------- content ----------
+    const STAGES = ["Physician", "Neighborhood", "Outcome", "Regression"];
+    const CHECK_SVG = '<svg width="22" height="22" viewBox="0 0 26 26"><path d="M5 13.5l5.2 5.2L21 8" fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const chips = STAGES.map((name, index) => {
+      const chip = document.createElement("div");
+      chip.className = "chip";
+      chip.style.left = `${96 + index * 444}px`;
+      chip.innerHTML = `<div class="state idle"><span class="num">${index + 1}</span>${name}</div><div class="state active"><span class="num">${index + 1}</span>${name}</div><div class="state done"><span class="num">${CHECK_SVG}</span>${name}</div>`;
+      $("pipe").append(chip);
+      return { idle: chip.children[0], active: chip.children[1], done: chip.children[2] };
+    });
+    const arrows = [0, 1, 2].map((index) => {
+      const arrow = document.createElement("div");
+      arrow.className = "arrow";
+      arrow.style.left = `${96 + 396 + index * 444}px`;
+      const path = "M2 12h28M22 4l9 8-9 8";
+      arrow.innerHTML = `<svg width="36" height="24" viewBox="0 0 36 24"><path d="${path}" fill="none" stroke="#c3ccd2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><svg width="36" height="24" viewBox="0 0 36 24"><path d="${path}" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      $("pipe").append(arrow);
+      return arrow.children[1];
+    });
+
+    // The example physician is illustrative; the last two fields are filled in by later stages.
+    const FIELDS = [
+      { key: "Gender", value: "Female" },
+      { key: "Medical school", value: "Not in the top 20" },
+      { key: "Specialty", value: "Primary care" },
+      { key: "Practice location", value: "Clinic address on file" },
+      { key: "Neighborhood ADI", value: "86th percentile", pending: true },
+      { key: "Deprived area", value: "Yes", pending: true },
+    ];
+    const fields = FIELDS.map((field, index) => {
+      const row = document.createElement("div");
+      row.className = "field";
+      row.style.top = `${50 + index * 60}px`;
+      row.innerHTML = `<div class="fill"></div><div class="rule"></div><div class="key">${field.key}</div>${field.pending ? '<div class="val todo">not yet known</div>' : ""}<div class="val ${field.pending ? "hot" : ""}">${field.value}</div>`;
+      $("fields").append(row);
+      return { row, fill: row.querySelector(".fill"), todo: row.querySelector(".todo"), val: row.querySelector(".val:last-child") };
+    });
+
+    const DOT_COLS = 40;
+    const DOT_ROWS = 4;
+    const dots = [];
+    for (let col = 0; col < DOT_COLS; col += 1) {
+      for (let rowIndex = 0; rowIndex < DOT_ROWS; rowIndex += 1) {
+        const dot = document.createElement("i");
+        dot.style.left = `${col * 20}px`;
+        dot.style.top = `${rowIndex * 20}px`;
+        dot.innerHTML = "<b></b>";
+        $("dots").append(dot);
+        dots.push(dot.firstChild);
+      }
+    }
+    const stubs = [...document.querySelectorAll(".stub")];
+    const factors = [...document.querySelectorAll(".factor")];
+
+    const COHORT_2015 = 83833; // reported in the Results section
+    const EXAMPLE_ADI = 86;    // illustrative
+    const CHIP_BEATS = [0.3, 3.2, 7.2, 10.6, 16.9];
+    const BEATS = [0, 3.2, 7.2, 10.6, 14, 18];
+    const CAPTIONS = [
+      "Start with one newly licensed physician in the 2015 Medicare file.",
+      "Look up how deprived the neighborhood of their practice is.",
+      "At or above the 80th percentile counts as a deprived area.",
+      "Repeat for all 83,833 physicians in 2015, and again for 2020.",
+      "A regression shows which characteristics go with practicing there.",
+    ];
+
+    window.render = (time) => {
+      const t = Math.max(0, time);
+
+      // Sources.
+      show($("srcA"), ramp(t, 0.1, 0.4));
+      show($("srcPlus"), 0.35 + 0.65 * ramp(t, 3.2, 0.4));
+      show($("srcB"), 0.35 + 0.65 * ramp(t, 3.2, 0.4));
+
+      // Pipeline chips: idle -> active -> done.
+      chips.forEach((chip, index) => {
+        const active = Math.min(ramp(t, CHIP_BEATS[index], 0.3), 1 - ramp(t, CHIP_BEATS[index + 1], 0.3));
+        const done = ramp(t, CHIP_BEATS[index + 1], 0.3);
+        show(chip.active, active);
+        show(chip.done, done * (1 - active));
+        show(chip.idle, 1 - Math.max(active, done));
+      });
+      arrows.forEach((arrow, index) => show(arrow, ramp(t, CHIP_BEATS[index + 1] - 0.15, 0.35)));
+
+      // Stage 1: the physician record.
+      show($("record"), 1 - 0.35 * ramp(t, 10.7, 0.5));
+      fields.forEach((field, index) => slideIn(field.row, t, 0.5 + index * 0.36));
+      fields.slice(0, 3).forEach((field) => show(field.fill, 0));
+      show(fields[3].fill, ramp(t, 3.3, 0.3) * (1 - ramp(t, 5.9, 0.5)));
+      const adiKnown = ramp(t, 5.8, 0.35);
+      show(fields[4].todo, 1 - adiKnown);
+      show(fields[4].val, adiKnown);
+      show(fields[4].fill, adiKnown * (1 - ramp(t, 8.6, 0.5)));
+      const outcomeKnown = ramp(t, 8.8, 0.35);
+      show(fields[5].todo, 1 - outcomeKnown);
+      show(fields[5].val, outcomeKnown);
+      show(fields[5].fill, outcomeKnown);
+
+      // Stage 2: the neighborhood's deprivation percentile.
+      show($("scale"), (0.4 + 0.6 * ramp(t, 3.1, 0.4)) * (1 - ramp(t, 10.55, 0.35)));
+      const travel = easeOut((t - 3.9) / 1.8);
+      const percentile = EXAMPLE_ADI * travel;
+      const marker = $("marker");
+      marker.style.left = `${7.92 * percentile}px`;
+      show(marker, ramp(t, 3.7, 0.3));
+      $("bubble").textContent = Math.round(percentile);
+
+      // Stage 3: threshold and binary outcome.
+      show($("cut"), ramp(t, 7.3, 0.3));
+      show($("zone"), ramp(t, 7.5, 0.4));
+      show($("zoneLabel"), ramp(t, 7.6, 0.4));
+      pop($("pill"), t, 8.3, 0.45);
+      show($("pillNote"), ramp(t, 8.6, 0.4));
+
+      // Stage 4: every physician, then the regression.
+      show($("model"), ramp(t, 10.9, 0.35));
+      const counted = easeOut((t - 11.1) / 2.4);
+      $("cohortN").textContent = commas(Math.round(1 + (COHORT_2015 - 1) * counted));
+      dots.forEach((dot, index) => show(dot, ramp(t, 11.1 + 2.3 * (1 - Math.pow(1 - index / dots.length, 1 / 3)), 0.15)));
+      show($("regLabel"), ramp(t, 14.0, 0.35));
+      factors.forEach((factor, index) => slideIn(factor, t, 14.2 + index * 0.38));
+      stubs.forEach((stub, index) => { stub.style.transform = `scaleX(${ramp(t, 15.3 + index * 0.08, 0.25)})`; });
+      $("trunk").style.transform = `scaleY(${ramp(t, 15.45, 0.3)})`;
+      $("feed").style.transform = `scaleX(${ramp(t, 15.65, 0.3)})`;
+      show($("feedHead"), ramp(t, 15.85, 0.15));
+      pop($("result"), t, 15.95, 0.45);
+
+      // Caption: one line per beat.
+      let beat = 0;
+      while (beat < CAPTIONS.length - 1 && t >= BEATS[beat + 1]) beat += 1;
+      const caption = $("caption");
+      caption.textContent = CAPTIONS[beat];
+      const fadeOut = beat < CAPTIONS.length - 1 ? 1 - ramp(t, BEATS[beat + 1] - 0.22, 0.2) : 1;
+      show(caption, Math.min(ramp(t, BEATS[beat] + 0.02, 0.25), fadeOut));
+    };
+
+    ["400", "500", "600", "700", "800"].forEach((weight) => { if (document.fonts) document.fonts.load(`${weight} 30px Inter`); });
+    window.render(0);
+  </script>
+</body>
+</html>
