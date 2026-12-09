@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>HealthEQKG results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=block" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #16212b; --body: #3c4954; --muted: #6b7783; --faint: #a9b3ba;
+      --line: #d9e0e4; --wash: #eef1f3; --accent: #4338ca; --accent-ink: #3730a3; --soft: #eeefff;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #ffffff; color: var(--ink); font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+    main { position: relative; width: 1920px; height: 1080px; }
+    .accent { color: var(--accent); }
+    .caps { font-size: 22px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+
+    .kicker { position: absolute; left: 96px; top: 52px; font-size: 28px; font-weight: 600; color: var(--muted); }
+    h1 { position: absolute; left: 96px; top: 92px; margin: 0; font-size: 56px; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
+
+    .card { position: absolute; border: 2px solid var(--line); border-radius: 24px; background: #fff; }
+    .card > .caps { position: absolute; left: 32px; top: 28px; }
+
+    /* Card A: size of the graph */
+    #size { left: 96px; top: 196px; width: 820px; height: 318px; }
+    .count { position: absolute; top: 74px; }
+    .count .n { font-size: 68px; font-weight: 800; line-height: 1.1; letter-spacing: -.04em; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .count .what { margin-top: 2px; font-size: 26px; font-weight: 600; color: var(--body); white-space: nowrap; }
+    .totals { position: absolute; left: 32px; right: 32px; top: 232px; height: 56px; display: flex; align-items: center; justify-content: center; gap: 14px; border-radius: 14px; background: var(--soft); color: var(--accent-ink); font-size: 26px; font-weight: 600; white-space: nowrap; }
+    .totals b { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    /* Card B: linking and competency questions */
+    #quality { left: 96px; top: 538px; width: 820px; height: 352px; }
+    .split { position: absolute; left: 362px; top: 28px; bottom: 28px; width: 2px; background: var(--line); }
+    .link-big { position: absolute; left: 32px; top: 64px; font-size: 104px; font-weight: 800; line-height: 1.1; letter-spacing: -.05em; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .link-what { position: absolute; left: 32px; top: 190px; width: 310px; font-size: 25px; font-weight: 500; line-height: 34px; color: var(--body); }
+    #cqHalf { position: absolute; left: 394px; top: 0; width: 394px; height: 100%; }
+    #cqHalf .caps { position: absolute; left: 0; top: 28px; }
+    .cq-row { position: absolute; left: 0; width: 394px; height: 44px; }
+    .cq-row .group { position: absolute; left: 0; top: 6px; font-size: 24px; font-weight: 600; color: var(--body); white-space: nowrap; }
+    .cq-row i { position: absolute; top: 6px; width: 32px; height: 32px; border: 2px solid var(--line); border-radius: 9px; background: #fff; }
+    .cq-row i b { position: absolute; inset: -2px; display: flex; align-items: center; justify-content: center; border-radius: 9px; background: var(--accent); }
+    .cq-total { position: absolute; left: 0; top: 252px; font-size: 30px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+    .cq-total span { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .cq-total small { font-size: 24px; font-weight: 500; color: var(--body); }
+
+    /* Card C: deprivation, as stored in the graph */
+    #deprivation { left: 940px; top: 196px; width: 884px; height: 694px; }
+    .map { position: absolute; left: 32px; top: 64px; width: 820px; height: 368px; overflow: hidden; }
+    .map img { position: absolute; left: 0; top: 0; width: 820px; height: 368px; }
+    .map .veil { position: absolute; top: 0; height: 300px; background: #fff; }
+    .rule { position: absolute; left: 32px; right: 32px; top: 446px; height: 2px; background: var(--line); }
+    .share { position: absolute; left: 32px; top: 458px; display: flex; align-items: center; gap: 28px; }
+    .share .big { font-size: 112px; font-weight: 800; line-height: 1.1; letter-spacing: -.05em; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .share .what { font-size: 28px; font-weight: 600; line-height: 38px; color: var(--ink); white-space: nowrap; }
+    .share .what small { display: block; font-size: 24px; font-weight: 400; color: var(--muted); }
+    .median { position: absolute; left: 32px; right: 32px; top: 590px; font-size: 25px; line-height: 38px; color: var(--body); white-space: nowrap; }
+    .median b { font-weight: 800; color: var(--ink); }
+
+    .caption { position: absolute; left: 96px; right: 96px; top: 926px; text-align: center; font-size: 38px; font-weight: 500; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+    footer { position: absolute; left: 96px; right: 96px; top: 1024px; text-align: center; font-size: 21px; color: var(--muted); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="kicker">HealthEQKG · Results</div>
+    <h1>What the <span class="accent">health equity graph</span> contains</h1>
+
+    <section id="size" class="card">
+      <div class="caps">The knowledge graph</div>
+      <div id="counts"></div>
+      <div id="totals" class="totals"><b id="nodesN">0</b> nodes <span>·</span> <b id="relsN">0</b> relationships</div>
+    </section>
+
+    <section id="quality" class="card">
+      <div id="linkHalf">
+        <div class="caps" style="position:absolute;left:32px;top:28px">Entity linking</div>
+        <div class="link-big">+<span id="linkPct">0</span>%</div>
+        <div class="link-what">more entities linked to DBpedia after LLM name suggestions</div>
+      </div>
+      <div class="split"></div>
+      <div id="cqHalf">
+        <div class="caps">Competency questions</div>
+        <div id="cqRows"></div>
+        <div class="cq-total"><span id="cqN">0</span> of 15 <small>written as SPARQL</small></div>
+      </div>
+    </section>
+
+    <section id="deprivation" class="card">
+      <div class="caps">Deprivation by state, 2015 and 2020 · Fig. 4</div>
+      <div class="map">
+        <img src="assets/healtheqkg-fig4.png" alt="">
+        <div id="veilLeft" class="veil" style="left:0;width:410px"></div>
+        <div id="veilRight" class="veil" style="left:410px;width:410px"></div>
+      </div>
+      <div class="rule"></div>
+      <div id="share" class="share">
+        <div class="big"><span id="sharePct">0.0</span>%</div>
+        <div class="what">of facilities are in the<br>most deprived areas</div>
+      </div>
+      <div id="median" class="median"><b>1,446</b> facilities with a national ADI percentile above 80<br>Median national ADI rank of linked facilities: <b>43.0</b></div>
+    </section>
+
+    <div id="caption" class="caption"></div>
+    <footer>Nananukul &amp; Kejriwal, HealthEQKG, ISWC 2025 · counts from Table 2 and Sections 3.2, 3.4 and 4.1 · maps are the paper&rsquo;s Fig. 4</footer>
+  </main>
+
+  <script>
+    // ---------- deterministic helpers: everything is a pure function of t ----------
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+    const easeOut = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+    const ramp = (t, start, dur) => ease((t - start) / dur);
+    const $ = (id) => document.getElementById(id);
+    const show = (el, opacity) => { el.style.opacity = opacity; };
+    const commas = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    const CHECK = '<svg width="20" height="20" viewBox="0 0 26 26"><path d="M5 13.5l5.2 5.2L21 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    // ---------- numbers, all from the paper ----------
+    const COUNTS = [
+      { n: 72658, what: "physicians", left: 32, start: 0.5 },
+      { n: 373, what: "medical schools", left: 306, start: 1.0 },
+      { n: 11523, what: "facilities", left: 558, start: 1.5 },
+    ];
+    const counts = COUNTS.map((item) => {
+      const el = document.createElement("div");
+      el.className = "count";
+      el.style.left = `${item.left}px`;
+      el.innerHTML = `<div class="n">0</div><div class="what">${item.what}</div>`;
+      $("counts").append(el);
+      return { el, n: el.querySelector(".n"), item };
+    });
+    const TOTAL_NODES = 198997;
+    const TOTAL_RELATIONSHIPS = 318978;
+
+    // 15 competency questions in three focus groups (Table 3).
+    const CQ_GROUPS = [{ name: "Physician", count: 4 }, { name: "Facility", count: 5 }, { name: "Health equity", count: 6 }];
+    const cqMarks = [];
+    CQ_GROUPS.forEach((group, rowIndex) => {
+      const row = document.createElement("div");
+      row.className = "cq-row";
+      row.style.top = `${78 + rowIndex * 54}px`;
+      let tiles = "";
+      for (let i = 0; i < group.count; i += 1) tiles += `<i style="left:${170 + i * 37}px"><b>${CHECK}</b></i>`;
+      row.innerHTML = `<div class="group">${group.name}</div>${tiles}`;
+      $("cqRows").append(row);
+      row.querySelectorAll("b").forEach((mark) => cqMarks.push(mark));
+    });
+
+    const BEATS = [0, 3.8, 6.6, 9.4, 11.9, 14.5];
+    const CAPTIONS = [
+      "HealthEQKG links 72,658 physicians to their schools and practice facilities.",
+      "LLM-suggested names let about 62% more entities link to DBpedia.",
+      "All 15 competency questions can be written as SPARQL queries.",
+      "Each facility carries the deprivation score of its ZIP code.",
+      "1,446 facilities, or 11.4%, sit in the most deprived areas.",
+    ];
+
+    window.render = (time) => {
+      const t = Math.max(0, time);
+
+      // Card A: size of the graph.
+      show($("size"), ramp(t, 0.1, 0.4));
+      counts.forEach((count) => {
+        show(count.el, ramp(t, count.item.start - 0.2, 0.3));
+        count.n.textContent = commas(Math.round(count.item.n * easeOut((t - count.item.start) / 1.4)));
+      });
+      show($("totals"), ramp(t, 2.5, 0.4));
+      const totalled = easeOut((t - 2.6) / 1.0);
+      $("nodesN").textContent = commas(Math.round(TOTAL_NODES * totalled));
+      $("relsN").textContent = commas(Math.round(TOTAL_RELATIONSHIPS * totalled));
+
+      // Card B: entity linking, then competency questions.
+      show($("quality"), ramp(t, 0.5, 0.6));
+      show($("linkHalf"), 0.38 + 0.62 * ramp(t, 3.8, 0.4));
+      $("linkPct").textContent = Math.round(62 * easeOut((t - 4.0) / 1.3));
+      show($("cqHalf"), 0.38 + 0.62 * ramp(t, 6.6, 0.4));
+      let answered = 0;
+      cqMarks.forEach((mark, index) => {
+        const grown = clamp((t - (6.9 + index * 0.1)) / 0.25);
+        mark.style.opacity = ease(grown * 1.5);
+        mark.style.transform = `scale(${0.6 + 0.4 * easeOut(grown)})`;
+        if (grown > 0.4) answered += 1;
+      });
+      $("cqN").textContent = answered;
+
+      // Card C: deprivation maps, then the share of facilities in deprived areas.
+      show($("deprivation"), ramp(t, 0.7, 0.6) * (0.38 + 0.62 * ramp(t, 9.4, 0.4)));
+      show($("veilLeft"), 1 - ramp(t, 9.5, 0.7));
+      show($("veilRight"), 1 - ramp(t, 10.4, 0.7));
+      show($("share"), 0.38 + 0.62 * ramp(t, 11.9, 0.4));
+      $("sharePct").textContent = (11.4 * easeOut((t - 12.0) / 1.2)).toFixed(1);
+      show($("median"), ramp(t, 13.2, 0.4));
+
+      // Caption: one line per beat.
+      let beat = 0;
+      while (beat < CAPTIONS.length - 1 && t >= BEATS[beat + 1]) beat += 1;
+      const caption = $("caption");
+      caption.textContent = CAPTIONS[beat];
+      const fadeOut = beat < CAPTIONS.length - 1 ? 1 - ramp(t, BEATS[beat + 1] - 0.22, 0.2) : 1;
+      show(caption, Math.min(ramp(t, BEATS[beat] + 0.02, 0.25), fadeOut));
+    };
+
+    ["400", "500", "600", "700", "800"].forEach((weight) => { if (document.fonts) document.fonts.load(`${weight} 30px Inter`); });
+    window.render(0);
+  </script>
+</body>
+</html>

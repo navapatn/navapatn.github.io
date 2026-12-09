@@ -210,6 +210,19 @@ export const PUBLICATIONS = [
     authors: "N.Nananukul, M.Kejriwal",
     link: "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=h_YWvdAAAAAJ&citation_for_view=h_YWvdAAAAAJ:ufrVoPGSRksC",
     image: publicationImage("healtheqkg.png"),
+    // Clips for the card's "Preview" button. They open in a separate player.
+    preview: [
+      {
+        label: "Method",
+        src: publicationImage("healtheqkg/healtheqkg-method.mp4"),
+        poster: publicationImage("healtheqkg/healtheqkg-method.png"),
+      },
+      {
+        label: "Results",
+        src: publicationImage("healtheqkg/healtheqkg-results.mp4"),
+        poster: publicationImage("healtheqkg/healtheqkg-results.png"),
+      },
+    ],
     tags: ["AI in Healthcare", "Computational Social Science"],
     publicationType: "paper-conference",
     researchFocuses: ["Knowledge Graphs & Networks", "Computational Social Science"],

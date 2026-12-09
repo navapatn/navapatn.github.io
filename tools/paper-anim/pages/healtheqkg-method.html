@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>HealthEQKG method</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=block" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #16212b; --body: #3c4954; --muted: #6b7783; --faint: #a9b3ba;
+      --line: #d9e0e4; --wash: #eef1f3; --accent: #4338ca; --accent-ink: #3730a3; --soft: #eeefff;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #ffffff; color: var(--ink); font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+    main { position: relative; width: 1920px; height: 1080px; }
+    .accent { color: var(--accent); }
+    .caps { font-size: 22px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+
+    .kicker { position: absolute; left: 96px; top: 52px; font-size: 28px; font-weight: 600; color: var(--muted); }
+    h1 { position: absolute; left: 96px; top: 92px; margin: 0; font-size: 56px; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
+
+    /* Pipeline */
+    .chip { position: absolute; top: 192px; width: 316px; height: 76px; }
+    .chip .state { position: absolute; inset: 0; display: flex; align-items: center; gap: 16px; padding: 0 20px; border: 2px solid var(--line); border-radius: 18px; font-size: 30px; font-weight: 700; letter-spacing: -.01em; }
+    .chip .num { display: flex; flex: none; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 50%; font-size: 24px; font-weight: 800; }
+    .chip .idle { background: #fff; color: var(--faint); }
+    .chip .idle .num { border: 2px solid var(--line); color: var(--faint); }
+    .chip .active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .chip .active .num { background: #fff; color: var(--accent); }
+    .chip .done { background: var(--soft); border-color: #c5c8f5; color: var(--accent-ink); }
+    .chip .done .num { background: var(--accent); }
+    .arrow { position: absolute; top: 192px; width: 37px; height: 76px; }
+    .arrow svg { position: absolute; left: 5px; top: 26px; }
+
+    /* Workspace */
+    .panel { position: absolute; left: 96px; top: 296px; width: 1728px; height: 610px; border: 2px solid var(--line); border-radius: 24px; background: #fff; }
+    .divider { position: absolute; left: 864px; top: 30px; bottom: 30px; width: 2px; background: var(--line); }
+    .col { position: absolute; top: 30px; width: 792px; height: 550px; }
+    .col.left { left: 36px; }
+    .col.right { left: 900px; }
+
+    /* Step 1: two sources, one key */
+    .src { position: absolute; top: 44px; width: 318px; height: 150px; padding: 18px 22px; border: 2px solid var(--line); border-radius: 16px; background: #fff; }
+    .src .name { font-size: 30px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+    .src .from { margin-top: 2px; font-size: 21px; color: var(--muted); white-space: nowrap; }
+    .key { position: absolute; bottom: 16px; display: inline-flex; align-items: center; height: 42px; padding: 0 14px; border-radius: 10px; font-size: 23px; font-weight: 700; white-space: nowrap; }
+    .key.grey { background: var(--wash); color: var(--body); }
+    .key.hot { background: var(--accent); color: #fff; }
+    .join { position: absolute; left: 318px; top: 155px; width: 156px; height: 4px; background: var(--accent); transform-origin: left center; }
+    .join-label { position: absolute; left: 318px; top: 110px; width: 156px; text-align: center; font-size: 22px; font-weight: 700; color: var(--accent); }
+    .crosswalk { position: absolute; left: 474px; top: 202px; width: 318px; text-align: left; padding-left: 18px; font-size: 22px; color: var(--muted); white-space: nowrap; }
+
+    /* Step 2: clean up names, then enrich */
+    .step2 { position: absolute; left: 0; top: 248px; }
+    .name-row { position: absolute; left: 0; width: 792px; height: 54px; }
+    .name-row .tool { position: absolute; left: 0; top: 5px; width: 150px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--wash); color: var(--body); font-size: 23px; font-weight: 700; }
+    .name-row .value { position: absolute; left: 174px; top: 9px; font-size: 28px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+    .name-row .value b { color: var(--accent); font-weight: 800; }
+    .name-row.last .tool { background: var(--accent); color: #fff; }
+    .ghost { color: transparent; }
+
+    /* Steps 3 and 4: the graph */
+    .graph { position: absolute; inset: 0; }
+    .graph svg { position: absolute; left: 0; top: 0; }
+    .node { position: absolute; display: grid; transform: translate(-50%, -50%); }
+    .node > div { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; height: 58px; padding: 0 22px; border-radius: 14px; font-size: 27px; font-weight: 700; white-space: nowrap; }
+    .node .plain { border: 3px solid #b7c1c8; background: #fff; color: var(--ink); }
+    .node .hot { border: 3px solid var(--accent); background: var(--accent); color: #fff; }
+    .model-label { position: absolute; left: 0; top: 0; }
+
+    /* Steps 4 and 5: the whole graph, then a query zooms in */
+    .layer { position: absolute; inset: 0; }
+    .strip { position: absolute; left: 36px; right: 36px; top: 20px; height: 84px; display: flex; align-items: center; justify-content: space-between; }
+    .totals .big { margin-top: 4px; font-size: 30px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .totals .big span { font-weight: 500; color: var(--body); }
+    .legend { display: grid; grid-template-columns: repeat(3, auto); gap: 8px 34px; }
+    .legend div { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 500; color: var(--body); white-space: nowrap; }
+    .legend div b { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .legend i { flex: none; width: 16px; height: 16px; border-radius: 50%; }
+    .legend i.sq { border-radius: 4px; }
+    .question { position: absolute; left: 36px; right: 36px; top: 20px; height: 84px; display: flex; align-items: center; gap: 18px; padding: 0 24px; border: 3px solid var(--accent); border-radius: 16px; background: var(--soft); }
+    .question .cq { flex: none; display: flex; align-items: center; height: 44px; padding: 0 14px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 24px; font-weight: 800; }
+    .question .text { font-size: 30px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+    .bigclip { position: absolute; left: 0; top: 108px; width: 1724px; height: 498px; overflow: hidden; border-radius: 0 0 22px 22px; }
+    .bigclip svg { position: absolute; left: 0; top: 0; }
+    .bigclip text { font-family: Inter, sans-serif; font-size: 5.6px; font-weight: 700; fill: #16212b; text-anchor: middle; stroke: #fff; stroke-width: 1.3px; paint-order: stroke; stroke-linejoin: round; }
+    .answer { position: absolute; display: flex; align-items: center; height: 46px; padding: 0 18px; border-radius: 23px; background: var(--accent); color: #fff; font-size: 24px; font-weight: 700; white-space: nowrap; transform-origin: left center; }
+
+    .caption { position: absolute; left: 96px; right: 96px; top: 926px; text-align: center; font-size: 38px; font-weight: 500; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+    footer { position: absolute; left: 96px; right: 96px; top: 1024px; text-align: center; font-size: 21px; color: var(--muted); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="kicker">HealthEQKG · Method</div>
+    <h1>Building <span class="accent">one graph</span> from two government datasets</h1>
+
+    <div id="pipe"></div>
+
+    <section class="panel">
+      <div id="early" class="layer">
+        <div class="divider"></div>
+
+        <div id="left" class="col left">
+          <div id="step1Label" class="caps">Two datasets, one shared key</div>
+          <div id="srcA" class="src" style="left:0">
+            <div class="name">Physicians</div><div class="from">CMS Provider Data Catalog</div>
+            <div class="key hot" style="right:16px">ZIP code</div>
+          </div>
+          <div id="srcB" class="src" style="left:474px">
+            <div class="name">Deprivation index</div><div class="from">ADI · Neighborhood Atlas</div>
+            <div id="keyBlock" class="key grey" style="left:16px">Census block group</div>
+            <div id="keyZip" class="key hot" style="left:16px">ZIP code</div>
+          </div>
+          <div id="join" class="join"></div>
+          <div id="joinLabel" class="join-label">same key</div>
+          <div id="crosswalk" class="crosswalk">via the USPS Crosswalk</div>
+
+          <div id="step2Label" class="caps step2">Clean up names, then enrich</div>
+          <div id="names"></div>
+        </div>
+
+        <div class="col right">
+          <div id="modelLabel" class="caps model-label">Data model · seven core classes</div>
+          <div id="graph" class="graph"></div>
+        </div>
+      </div>
+
+      <div id="big" class="layer">
+        <div id="strip" class="strip">
+          <div class="totals">
+            <div class="caps">The knowledge graph</div>
+            <div class="big"><b id="nodesN">0</b> <span>nodes ·</span> <b id="relsN">0</b> <span>relationships</span></div>
+          </div>
+          <div class="legend">
+            <div><i style="background:#4338ca"></i>Physicians <b>72,658</b></div>
+            <div><i style="background:#f59e0b"></i>Medical schools <b>373</b></div>
+            <div><i class="sq" style="background:#0f172a"></i>Facilities <b>11,523</b></div>
+            <div><i style="background:#a5b4fc"></i>Job placements <b>72,658</b></div>
+            <div><i class="sq" style="background:#64748b"></i>ZIP code areas</div>
+            <div><i style="background:#e11d48"></i>ADI scores</div>
+          </div>
+        </div>
+        <div id="question" class="question"><div class="cq">CQ4</div><div id="questionText" class="text"></div></div>
+        <div id="bigclip" class="bigclip"></div>
+        <div id="answer" class="answer">national rank · state rank</div>
+      </div>
+    </section>
+
+    <div id="caption" class="caption"></div>
+    <footer>Nananukul &amp; Kejriwal, HealthEQKG, ISWC 2025 · counts from Table 2, question from Table 3 · the drawn graph is a schematic sample, not the real data</footer>
+  </main>
+
+  <script>
+    // ---------- deterministic helpers: everything is a pure function of t ----------
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+    const easeOut = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+    const ramp = (t, start, dur) => ease((t - start) / dur);
+    const $ = (id) => document.getElementById(id);
+    const show = (el, opacity) => { el.style.opacity = opacity; };
+    const pop = (el, t, start, dur = 0.4) => {
+      const x = clamp((t - start) / dur);
+      el.style.opacity = ease(x * 1.6);
+      el.style.transform = `scale(${0.86 + 0.14 * easeOut(x) + 0.05 * Math.sin(Math.PI * x) * (1 - x)})`;
+    };
+    const slideIn = (el, t, start, dur = 0.55) => {
+      el.style.opacity = ease((t - start) / (dur * 0.7));
+      el.style.transform = `translateX(${-40 * (1 - easeOut((t - start) / dur))}px)`;
+    };
+    const commas = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    const NS = "http://www.w3.org/2000/svg";
+    const svgEl = (name, attrs) => { const el = document.createElementNS(NS, name); Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value)); return el; };
+    // Typed text keeps its final layout: untyped characters are present but transparent.
+    const makeTyped = (host, text) => {
+      const shown = document.createElement("span");
+      const ghost = document.createElement("span");
+      ghost.className = "ghost";
+      host.append(shown, ghost);
+      return (fraction) => {
+        const count = Math.floor(text.length * clamp(fraction));
+        shown.textContent = text.slice(0, count);
+        ghost.textContent = text.slice(count);
+      };
+    };
+
+    // ---------- pipeline chips ----------
+    const STAGES = ["Integrate", "Augment", "Model", "Build", "Query"];
+    const CHECK_SVG = '<svg width="22" height="22" viewBox="0 0 26 26"><path d="M5 13.5l5.2 5.2L21 8" fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const chips = STAGES.map((name, index) => {
+      const chip = document.createElement("div");
+      chip.className = "chip";
+      chip.style.left = `${96 + index * 353}px`;
+      chip.innerHTML = `<div class="state idle"><span class="num">${index + 1}</span>${name}</div><div class="state active"><span class="num">${index + 1}</span>${name}</div><div class="state done"><span class="num">${CHECK_SVG}</span>${name}</div>`;
+      $("pipe").append(chip);
+      return { idle: chip.children[0], active: chip.children[1], done: chip.children[2] };
+    });
+    const arrows = [0, 1, 2, 3].map((index) => {
+      const arrow = document.createElement("div");
+      arrow.className = "arrow";
+      arrow.style.left = `${96 + 316 + index * 353}px`;
+      const path = "M2 12h22M17 5l8 7-8 7";
+      arrow.innerHTML = `<svg width="28" height="24" viewBox="0 0 28 24"><path d="${path}" fill="none" stroke="#c3ccd2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><svg width="28" height="24" viewBox="0 0 28 24"><path d="${path}" fill="none" stroke="#4338ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      $("pipe").append(arrow);
+      return arrow.children[1];
+    });
+
+    // ---------- step 2: the paper's own name example (Figure 2) ----------
+    const NAME_ROWS = [
+      { tool: "Raw", html: "STANFORD MEDICINE" },
+      { tool: "NLTK", html: "Stanford Medicine" },
+      { tool: "LLM", typed: "Stanford University School of Medicine" },
+      { tool: "DBpedia", html: "facultySize <b>801</b> · numberOfStudents <b>3498</b>", last: true },
+    ];
+    const nameRows = NAME_ROWS.map((row, index) => {
+      const el = document.createElement("div");
+      el.className = `name-row${row.last ? " last" : ""}`;
+      el.style.top = `${292 + index * 64}px`;
+      el.innerHTML = `<div class="tool">${row.tool}</div><div class="value">${row.html || ""}</div>`;
+      $("names").append(el);
+      const value = el.querySelector(".value");
+      return { el, value, type: row.typed ? makeTyped(value, row.typed) : null };
+    });
+
+    // ---------- step 3: classes and relations (Figure 3, Table 2) ----------
+    const NODES = {
+      school: { label: "MedicalSchool", x: 130, y: 140 },
+      physician: { label: "Physician", x: 440, y: 140 },
+      placement: { label: "JobPlacement", x: 130, y: 300 },
+      facility: { label: "Facility", x: 440, y: 300 },
+      year: { label: "Year", x: 130, y: 460 },
+      zip: { label: "ZipCodeArea", x: 440, y: 460 },
+      adi: { label: "ADIScore", x: 692, y: 460 },
+    };
+    const EDGES = [["physician", "school"], ["physician", "placement"], ["placement", "facility"], ["placement", "year"], ["facility", "zip"], ["zip", "adi"]];
+    const modelSvg = svgEl("svg", { width: 792, height: 550, viewBox: "0 0 792 550" });
+    $("graph").append(modelSvg);
+    const edges = EDGES.map(([from, to]) => {
+      const a = NODES[from];
+      const b = NODES[to];
+      const base = svgEl("line", { x1: a.x, y1: a.y, x2: a.x, y2: a.y, stroke: "#b7c1c8", "stroke-width": 4, "stroke-linecap": "round" });
+      modelSvg.append(base);
+      return { a, b, base };
+    });
+    const drawEdge = (line, edge, progress) => {
+      line.setAttribute("x2", edge.a.x + (edge.b.x - edge.a.x) * progress);
+      line.setAttribute("y2", edge.a.y + (edge.b.y - edge.a.y) * progress);
+      line.style.opacity = progress > 0 ? 1 : 0;
+    };
+    const nodes = {};
+    Object.entries(NODES).forEach(([key, node]) => {
+      const el = document.createElement("div");
+      el.className = "node";
+      el.style.left = `${node.x}px`;
+      el.style.top = `${node.y}px`;
+      el.innerHTML = `<div class="plain">${node.label}</div>`;
+      $("graph").append(el);
+      nodes[key] = { el };
+    });
+    const NODE_ORDER = ["physician", "school", "placement", "facility", "year", "zip", "adi"];
+
+    // ---------- steps 4 and 5: a schematic sample of the instance graph ----------
+    // Positions come from a fixed-seed generator, so every render is identical.
+    const seeded = (seed) => () => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    };
+    const rand = seeded(20250612);
+    const between = (min, max) => min + (max - min) * rand();
+    const BIG_W = 1724;
+    const BIG_H = 498;
+    const COLORS = { physician: "#4338ca", placement: "#a5b4fc", facility: "#0f172a", school: "#f59e0b", zip: "#64748b", adi: "#e11d48" };
+    const bigSvg = svgEl("svg", { width: BIG_W, height: BIG_H, viewBox: `0 0 ${BIG_W} ${BIG_H}` });
+    $("bigclip").append(bigSvg);
+    const camera = svgEl("g", {});
+    const baseLayer = svgEl("g", {});
+    const schoolEdgeLayer = svgEl("g", {});
+    const focusLayer = svgEl("g", {});
+    baseLayer.append(schoolEdgeLayer);
+    camera.append(baseLayer, focusLayer);
+    bigSvg.append(camera);
+
+    const circle = (x, y, r, fill) => svgEl("circle", { cx: x, cy: y, r, fill, stroke: "#fff", "stroke-width": 0.9 });
+    const square = (x, y, half, fill) => svgEl("rect", { x: x - half, y: y - half, width: half * 2, height: half * 2, rx: half * 0.3, fill, stroke: "#fff", "stroke-width": 0.9 });
+    const link = (a, b, stroke, width) => svgEl("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke, "stroke-width": width, "stroke-linecap": "round" });
+
+    const COLS = 6;
+    const ROWS = 3;
+    const CELL_W = (BIG_W - 110) / COLS;
+    const CELL_H = (BIG_H - 50) / ROWS;
+    const TARGET = { col: 3, row: 1, x: 930, y: 249 };
+    const schools = [[1, 1], [3, 1], [5, 1], [2, 2], [4, 2], [0.45, 2], [5.55, 2], [2, 0.05], [4, 0.05]].map(([col, row]) => ({
+      x: 55 + col * CELL_W + between(-14, 14),
+      y: 25 + row * CELL_H + between(-8, 8),
+    }));
+    const nearestSchool = (point) => schools.reduce((best, school) => (Math.hypot(school.x - point.x, school.y - point.y) < Math.hypot(best.x - point.x, best.y - point.y) ? school : best));
+
+    const clusters = [];
+    let focus = null;
+    for (let row = 0; row < ROWS; row += 1) {
+      for (let col = 0; col < COLS; col += 1) {
+        const isTarget = col === TARGET.col && row === TARGET.row;
+        const hub = isTarget ? { x: TARGET.x, y: TARGET.y } : { x: 55 + (col + 0.5) * CELL_W + between(-46, 46), y: 25 + (row + 0.5) * CELL_H + between(-20, 20) };
+        const group = svgEl("g", {});
+        const edgeGroup = svgEl("g", {});
+        const nodeGroup = svgEl("g", {});
+        group.append(edgeGroup, nodeGroup);
+        // ZIP code area and its ADI score hang off the facility.
+        const zipAngle = isTarget ? 0 : between(0, Math.PI * 2);
+        const zip = { x: hub.x + Math.cos(zipAngle) * 48, y: hub.y + Math.sin(zipAngle) * 48 };
+        const adi = { x: hub.x + Math.cos(zipAngle) * 90, y: hub.y + Math.sin(zipAngle) * 90 };
+        edgeGroup.append(link(hub, zip, "#aab4bd", 1.4), link(zip, adi, "#aab4bd", 1.4));
+        // Physicians reach the facility through a job placement.
+        const count = isTarget ? 7 : 5 + Math.floor(rand() * 5);
+        const doctors = [];
+        for (let i = 0; i < count; i += 1) {
+          let angle;
+          let radius = between(40, 64);
+          if (isTarget && i === 0) { angle = Math.PI; radius = 84; }
+          else if (isTarget) { angle = (i % 2 ? 1 : -1) * between(0.7, 2.45); }
+          else {
+            angle = zipAngle + 0.55 + ((i + rand() * 0.7) / count) * (Math.PI * 2 - 1.1);
+          }
+          const doctor = { x: hub.x + Math.cos(angle) * radius, y: hub.y + Math.sin(angle) * radius };
+          const placement = { x: (doctor.x + hub.x) / 2, y: (doctor.y + hub.y) / 2 };
+          const school = rand() < 0.68 || (isTarget && i === 0) ? nearestSchool(doctor) : schools[Math.floor(rand() * schools.length)];
+          edgeGroup.append(link(doctor, hub, "#aab4bd", 1.2));
+          schoolEdgeLayer.append(link(doctor, school, "#cfd6dc", 0.7));
+          nodeGroup.append(circle(placement.x, placement.y, 2.3, COLORS.placement), circle(doctor.x, doctor.y, 4.6, COLORS.physician));
+          doctors.push({ doctor, placement });
+        }
+        nodeGroup.append(square(zip.x, zip.y, 4.6, COLORS.zip), circle(adi.x, adi.y, 4.6, COLORS.adi), square(hub.x, hub.y, 7.5, COLORS.facility));
+        baseLayer.append(group);
+        clusters.push({ group, hub });
+        if (isTarget) focus = { doctor: doctors[0].doctor, placement: doctors[0].placement, facility: hub, zip, adi };
+      }
+    }
+    const schoolMarks = schools.map((school) => {
+      const mark = circle(school.x, school.y, 8, COLORS.school);
+      baseLayer.append(mark);
+      return { mark, school };
+    });
+
+    // The CQ4 path, redrawn on top so it stays bright while the rest dims.
+    const PATH = [
+      { key: "doctor", label: "Doctor D", shape: "circle", size: 4.6, color: COLORS.physician, below: true },
+      { key: "placement", label: "JobPlacement", shape: "circle", size: 2.6, color: COLORS.placement, below: false },
+      { key: "facility", label: "Facility", shape: "square", size: 7.5, color: COLORS.facility, below: true },
+      { key: "zip", label: "ZipCodeArea", shape: "square", size: 4.6, color: COLORS.zip, below: false },
+      { key: "adi", label: "ADIScore", shape: "circle", size: 4.6, color: COLORS.adi, below: true },
+    ];
+    const pathEdges = PATH.slice(1).map((step, index) => {
+      const a = focus[PATH[index].key];
+      const b = focus[step.key];
+      const line = svgEl("line", { x1: a.x, y1: a.y, x2: a.x, y2: a.y, stroke: "#4338ca", "stroke-width": 2.6, "stroke-linecap": "round" });
+      focusLayer.append(line);
+      return { a, b, line };
+    });
+    const pathNodes = PATH.map((step) => {
+      const point = focus[step.key];
+      const group = svgEl("g", {});
+      const halo = svgEl("circle", { cx: point.x, cy: point.y, r: step.size + 4.2, fill: "rgba(67, 56, 202, 0.16)", stroke: "#4338ca", "stroke-width": 1.1 });
+      const mark = step.shape === "square" ? square(point.x, point.y, step.size, step.color) : circle(point.x, point.y, step.size, step.color);
+      const text = svgEl("text", { x: point.x, y: step.below ? point.y + step.size + 11.5 : point.y - step.size - 7.5 });
+      text.textContent = step.label;
+      group.append(halo, mark, text);
+      focusLayer.append(group);
+      return { group, halo };
+    });
+
+    const ZOOM = 4.5;
+    const CAM_HOME = { x: BIG_W / 2, y: BIG_H / 2 };
+    const CAM_FOCUS = { x: (focus.doctor.x + focus.adi.x) / 2, y: focus.facility.y };
+    const answer = $("answer");
+    answer.style.left = `${BIG_W / 2 + (focus.adi.x - CAM_FOCUS.x) * ZOOM + 52}px`;
+    answer.style.top = `${108 + BIG_H / 2 + (focus.adi.y - CAM_FOCUS.y) * ZOOM - 23}px`;
+    const typeQuestion = makeTyped($("questionText"), "What were the ADI scores for the location(s) where Doctor D practiced?");
+    const farthest = Math.max(...clusters.map((cluster) => Math.hypot(cluster.hub.x - CAM_HOME.x, cluster.hub.y - CAM_HOME.y)));
+
+    const TOTAL_NODES = 198997;         // Table 2
+    const TOTAL_RELATIONSHIPS = 318978; // Table 2
+    const CHIP_BEATS = [0.3, 4.0, 8.6, 11.6, 16.2, 21.4];
+    const BEATS = [0, 2.2, 4.0, 6.6, 8.6, 11.6, 16.2, 22.5];
+    const CAPTIONS = [
+      "Physician records and deprivation scores come from two separate agencies.",
+      "Deprivation scores are mapped to ZIP codes, so both files share one key.",
+      "Messy names are cleaned, and an LLM suggests the canonical name.",
+      "DBpedia then adds facts such as faculty size and student numbers.",
+      "A compact ontology of seven core classes gives the data its shape.",
+      "The result is one large graph of physicians, schools, facilities and neighborhoods.",
+      "A question zooms in on one doctor and follows the links to a deprivation score.",
+    ];
+
+    window.render = (time) => {
+      const t = Math.max(0, time);
+
+      chips.forEach((chip, index) => {
+        const active = Math.min(ramp(t, CHIP_BEATS[index], 0.3), 1 - ramp(t, CHIP_BEATS[index + 1], 0.3));
+        const done = ramp(t, CHIP_BEATS[index + 1], 0.3);
+        show(chip.active, active);
+        show(chip.done, done * (1 - active));
+        show(chip.idle, 1 - Math.max(active, done));
+      });
+      arrows.forEach((arrow, index) => show(arrow, ramp(t, CHIP_BEATS[index + 1] - 0.15, 0.35)));
+
+      // Steps 1 to 3 share the two-column layout, then make way for the graph.
+      show($("early"), 1 - ramp(t, 11.5, 0.4));
+
+      // Step 1: two sources, one key.
+      show($("left"), 1 - 0.45 * ramp(t, 8.6, 0.5));
+      show($("step1Label"), ramp(t, 0.2, 0.3));
+      slideIn($("srcA"), t, 0.3);
+      slideIn($("srcB"), t, 0.7);
+      const remapped = ramp(t, 2.2, 0.45);
+      show($("keyBlock"), 1 - remapped);
+      show($("keyZip"), remapped);
+      show($("crosswalk"), ramp(t, 2.3, 0.4));
+      $("join").style.transform = `scaleX(${ramp(t, 2.9, 0.45)})`;
+      show($("joinLabel"), ramp(t, 3.2, 0.35));
+
+      // Step 2: name clean-up and enrichment.
+      show($("step2Label"), 0.4 + 0.6 * ramp(t, 4.0, 0.3));
+      slideIn(nameRows[0].el, t, 4.3);
+      slideIn(nameRows[1].el, t, 5.0);
+      slideIn(nameRows[2].el, t, 5.7);
+      nameRows[2].type((t - 5.9) / 0.8);
+      slideIn(nameRows[3].el, t, 7.0);
+
+      // Step 3: the data model.
+      show($("graph"), 0.28 + 0.72 * ramp(t, 8.6, 0.4));
+      show($("modelLabel"), 0.4 + 0.6 * ramp(t, 8.6, 0.3));
+      NODE_ORDER.forEach((key, index) => {
+        const x = clamp((t - (8.9 + index * 0.16)) / 0.4);
+        nodes[key].el.style.transform = `translate(-50%, -50%) scale(${1 + 0.1 * Math.sin(Math.PI * x)})`;
+      });
+      edges.forEach((edge, index) => drawEdge(edge.base, edge, ramp(t, 9.5 + index * 0.24, 0.35)));
+
+      // Step 4: the whole graph grows outward from the middle.
+      show($("big"), ramp(t, 11.7, 0.4));
+      clusters.forEach((cluster) => {
+        const start = 12.0 + 1.9 * (Math.hypot(cluster.hub.x - CAM_HOME.x, cluster.hub.y - CAM_HOME.y) / farthest);
+        const x = clamp((t - start) / 0.55);
+        const scale = 0.55 + 0.45 * easeOut(x) + 0.06 * Math.sin(Math.PI * x) * (1 - x);
+        cluster.group.setAttribute("transform", `translate(${cluster.hub.x} ${cluster.hub.y}) scale(${scale}) translate(${-cluster.hub.x} ${-cluster.hub.y})`);
+        cluster.group.style.opacity = ease(x * 1.5);
+      });
+      schoolMarks.forEach((item, index) => {
+        const x = clamp((t - (13.3 + index * 0.09)) / 0.4);
+        item.mark.setAttribute("r", 8 * (easeOut(x) + 0.2 * Math.sin(Math.PI * x) * (1 - x)));
+      });
+      show(schoolEdgeLayer, ramp(t, 13.8, 0.9));
+      const counted = easeOut((t - 12.0) / 3.0);
+      $("nodesN").textContent = commas(Math.round(TOTAL_NODES * counted));
+      $("relsN").textContent = commas(Math.round(TOTAL_RELATIONSHIPS * counted));
+
+      // Step 5: a competency question zooms in and traces its path.
+      show($("strip"), 1 - ramp(t, 16.1, 0.3));
+      show($("question"), ramp(t, 16.3, 0.35));
+      typeQuestion((t - 16.6) / 1.1);
+      const zoomed = ease((t - 17.6) / 1.7);
+      const scale = Math.exp(Math.log(ZOOM) * zoomed);
+      // Keep the focus point's on-screen drift smooth while the scale changes.
+      const blend = (scale - 1) / (ZOOM - 1);
+      const camX = CAM_HOME.x + (CAM_FOCUS.x - CAM_HOME.x) * blend;
+      const camY = CAM_HOME.y + (CAM_FOCUS.y - CAM_HOME.y) * blend;
+      camera.setAttribute("transform", `translate(${BIG_W / 2} ${BIG_H / 2}) scale(${scale}) translate(${-camX} ${-camY})`);
+      show(baseLayer, 1 - 0.66 * ramp(t, 19.2, 0.5));
+      pathNodes.forEach((node, index) => show(node.group, ramp(t, 19.3 + index * 0.42, 0.25)));
+      pathEdges.forEach((edge, index) => {
+        const progress = ramp(t, 19.45 + index * 0.42, 0.28);
+        edge.line.setAttribute("x2", edge.a.x + (edge.b.x - edge.a.x) * progress);
+        edge.line.setAttribute("y2", edge.a.y + (edge.b.y - edge.a.y) * progress);
+        edge.line.style.opacity = progress > 0 ? 1 : 0;
+      });
+      pop(answer, t, 21.3, 0.45);
+
+      // Caption: one line per beat.
+      let beat = 0;
+      while (beat < CAPTIONS.length - 1 && t >= BEATS[beat + 1]) beat += 1;
+      const caption = $("caption");
+      caption.textContent = CAPTIONS[beat];
+      const fadeOut = beat < CAPTIONS.length - 1 ? 1 - ramp(t, BEATS[beat + 1] - 0.22, 0.2) : 1;
+      show(caption, Math.min(ramp(t, BEATS[beat] + 0.02, 0.25), fadeOut));
+    };
+
+    ["400", "500", "600", "700", "800"].forEach((weight) => { if (document.fonts) document.fonts.load(`${weight} 30px Inter`); });
+    window.render(0);
+  </script>
+</body>
+</html>
