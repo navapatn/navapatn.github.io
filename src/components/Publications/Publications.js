@@ -1,6 +1,6 @@
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import "./Publications.css";
-import { PUBLICATIONS, PUBLICATION_VIDEO_MODE } from "../../Util/data";
+import { PUBLICATIONS } from "../../Util/data";
 import { trackOutboundLink } from "../../Util/analytics";
 
 const GROUP_BY_OPTIONS = [
@@ -80,62 +80,6 @@ const formatAuthors = (authors) =>
       </React.Fragment>
     );
   });
-
-const PublicationMedia = ({ paper }) => {
-  const [clip, setClip] = useState("method");
-  const videoRef = useRef(null);
-  const videoMode = PUBLICATION_VIDEO_MODE === "hover" ? "hover" : "inline";
-  const source = paper.video[clip];
-  const poster = paper.video[`${clip}Poster`];
-
-  const handleHover = () => {
-    if (videoMode === "hover" && videoRef.current) videoRef.current.play();
-  };
-
-  const handleLeave = () => {
-    if (videoMode === "hover" && videoRef.current) videoRef.current.pause();
-  };
-
-  return (
-    <div
-      className={`research-media research-video-${videoMode}`}
-      onMouseEnter={handleHover}
-      onMouseLeave={handleLeave}
-    >
-      <img
-        src={poster}
-        alt={`${paper.name} ${clip} teaser poster`}
-        className="research-video-poster"
-        loading="lazy"
-      />
-      <video
-        key={source}
-        ref={videoRef}
-        className="research-video"
-        src={source}
-        poster={poster}
-        autoPlay={videoMode === "inline"}
-        muted
-        loop
-        playsInline
-        preload="none"
-        aria-label={`${paper.name} ${clip} teaser`}
-      />
-      <div className="research-video-switcher" role="group" aria-label={`${paper.name} teaser clips`}>
-        {["method", "results"].map((option) => (
-          <button
-            key={option}
-            type="button"
-            className={clip === option ? "is-active" : ""}
-            onClick={() => setClip(option)}
-          >
-            {option}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-};
 
 const sortResearch = (papers, groupBy, activeGroup) =>
   [...papers].sort((left, right) => {
@@ -272,6 +216,7 @@ const Publications = () => {
         {papers.map((paper) => {
           const links = [
             paper.link && { label: "Paper", icon: "fas fa-link", url: paper.link, category: "research-paper" },
+            paper.website && { label: "Website", icon: "fas fa-globe", url: paper.website, category: "research-website" },
             ...(paper.extraLinks || []).map((link) => ({
               label: extraLinkLabels[link.type] || "Related link",
               icon: extraLinkIcons[link.type] || "fas fa-external-link-alt",
@@ -290,9 +235,7 @@ const Publications = () => {
           return (
             <article key={paper.id} className="research-entry">
               <div className="research-image-wrap">
-                {paper.video ? (
-                  <PublicationMedia paper={paper} />
-                ) : paper.image ? (
+                {paper.image ? (
                   <img src={paper.image} alt={paper.name} className="research-image" />
                 ) : (
                   <div className="research-image-fallback" aria-hidden="true">

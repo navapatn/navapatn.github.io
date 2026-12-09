@@ -10,7 +10,6 @@ export const PROFILE_HOVER_IMAGE = `${mediaUrl}/authors/me.jpg`;
 export const LANDING_SUBTITLE = "Ph.D. Student / Research Assistant @ USC Information Sciences Institute";
 export const LANDING_DESCRIPTION = "";
 export const RESUME_LINK = `${publicUrl}/files/Navapat_s_CV_2026.pdf`;
-export const PUBLICATION_VIDEO_MODE = "inline";
 
 export const FOOTER_TEXT = {
   text: "",
@@ -153,12 +152,7 @@ export const PUBLICATIONS = [
     authors: "N.Nananukul, M.Kejriwal",
     link: "https://dl.acm.org/doi/10.1145/3786335.3813224",
     image: publicationImage("clinicbot.png"),
-    video: {
-      method: publicationImage("clinicbot/clinicbot-method.mp4"),
-      results: publicationImage("clinicbot/clinicbot-results.mp4"),
-      methodPoster: publicationImage("clinicbot/clinicbot-method.png"),
-      resultsPoster: publicationImage("clinicbot/clinicbot-results.png"),
-    },
+    website: `${publicUrl}/clinicbot.html`,
     tags: ["AI in Healthcare", "Large Language Models"],
     publicationType: "paper-conference",
     researchFocuses: ["AI in High-Assurance Domains", "AI Reasoning"],
