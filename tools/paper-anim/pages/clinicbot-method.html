@@ -4,80 +4,350 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=1920, height=1080">
   <title>ClinicBot method</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=block" rel="stylesheet">
   <style>
-    :root { --ink: #17212b; --muted: #66727d; --line: #dce3e6; --card: #ffffff; --accent: #168a83; --soft: #eaf6f4; }
+    :root {
+      --ink: #16212b; --body: #3c4954; --muted: #6b7783; --faint: #a9b3ba;
+      --line: #d9e0e4; --wash: #eef1f3; --accent: #168a83; --accent-ink: #0f6660; --soft: #e6f4f2;
+    }
     * { box-sizing: border-box; }
-    html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #fbfbfa; color: var(--ink); font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    main { position: relative; width: 100%; height: 100%; padding: 58px 92px; }
-    .kicker { color: var(--muted); font-size: 25px; letter-spacing: .11em; text-transform: uppercase; }
-    h1 { margin: 18px 0 0; font-size: 54px; line-height: 1.08; letter-spacing: -.035em; }
+    html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #ffffff; color: var(--ink); font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+    main { position: relative; width: 1920px; height: 1080px; }
     .accent { color: var(--accent); }
-    .card { position: absolute; border: 2px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 10px 24px rgba(23, 33, 43, .05); }
-    .card h2 { margin: 0 0 14px; font-size: 28px; line-height: 1.1; }
-    .label { color: var(--muted); font-size: 19px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-    .body { color: #3c4954; font-size: 23px; line-height: 1.35; }
-    .question { left: 92px; top: 280px; width: 400px; padding: 28px; }
-    .question .body { margin-top: 18px; font-size: 25px; }
-    .guideline { left: 92px; top: 600px; width: 400px; padding: 27px 28px; }
-    .guideline ul { margin: 16px 0 0; padding-left: 25px; color: #3c4954; font-size: 22px; line-height: 1.55; }
-    .stage { left: 620px; width: 490px; min-height: 170px; padding: 25px 28px; opacity: 0; transform: translateY(22px); }
-    #stage1 { top: 278px; } #stage2 { top: 490px; } #stage3 { top: 685px; }
-    .stage .stage-num { display: inline-flex; width: 35px; height: 35px; align-items: center; justify-content: center; margin-right: 10px; border-radius: 50%; background: var(--accent); color: white; font-weight: 800; }
-    .stage h2 { display: inline; }
-    .stage p { margin: 15px 0 0; }
-    .pill-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-    .pill { padding: 7px 11px; border-radius: 9px; background: var(--soft); color: #216b67; font-size: 17px; font-weight: 700; }
-    .check { margin-top: 10px; color: #3c4954; font-size: 19px; line-height: 1.5; }
-    .check b { color: var(--accent); }
-    .answer { left: 1240px; top: 315px; width: 575px; min-height: 390px; padding: 30px; opacity: 0; transform: translateY(22px); }
-    .answer h2 { color: var(--accent); }
-    .answer .answer-copy { margin-top: 26px; font-size: 29px; line-height: 1.36; }
-    .trace { margin-top: 28px; padding-top: 18px; border-top: 2px solid var(--line); color: var(--muted); font-size: 19px; line-height: 1.5; }
-    .trace strong { color: var(--ink); }
-    .wire { position: absolute; left: 490px; width: 130px; height: 2px; background: var(--accent); transform-origin: left center; opacity: 0; }
-    #wire1 { top: 382px; } #wire2 { top: 594px; } #wire3 { top: 790px; }
-    .caption { position: absolute; left: 92px; right: 92px; bottom: 83px; color: var(--ink); font-size: 31px; font-weight: 600; letter-spacing: -.015em; }
-    footer { position: absolute; right: 92px; bottom: 35px; color: var(--muted); font-size: 16px; }
+    .caps { font-size: 22px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+
+    .kicker { position: absolute; left: 96px; top: 52px; font-size: 28px; font-weight: 600; color: var(--muted); }
+    h1 { position: absolute; left: 96px; top: 92px; margin: 0; font-size: 56px; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
+
+    /* Clinician query */
+    .query { position: absolute; left: 96px; top: 186px; width: 1728px; height: 112px; display: flex; align-items: center; border: 2px solid var(--line); border-radius: 20px; background: #fff; }
+    .query .glow { position: absolute; inset: -2px; border: 3px solid var(--accent); border-radius: 20px; }
+    .query .caps { flex: none; width: 292px; padding-left: 32px; }
+    .qtext { flex: 1; padding-right: 32px; font-size: 30px; font-weight: 500; line-height: 40px; color: var(--ink); }
+    .ghost { color: transparent; }
+    .caret { position: relative; display: inline-block; width: 0; height: 1em; vertical-align: -0.12em; }
+    .caret::after { content: ""; position: absolute; left: 1px; top: 0; width: 3px; height: 100%; border-radius: 2px; background: var(--accent); }
+
+    /* Pipeline */
+    .chip { position: absolute; top: 322px; width: 396px; height: 76px; }
+    .chip .state { position: absolute; inset: 0; display: flex; align-items: center; gap: 16px; padding: 0 22px; border: 2px solid var(--line); border-radius: 18px; font-size: 32px; font-weight: 700; letter-spacing: -.01em; }
+    .chip .num { display: flex; flex: none; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 50%; font-size: 24px; font-weight: 800; }
+    .chip .idle { background: #fff; color: var(--faint); }
+    .chip .idle .num { border: 2px solid var(--line); color: var(--faint); }
+    .chip .active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .chip .active .num { background: #fff; color: var(--accent); }
+    .chip .done { background: var(--soft); border-color: #a9d8d3; color: var(--accent-ink); }
+    .chip .done .num { background: var(--accent); }
+    .arrow { position: absolute; top: 322px; width: 48px; height: 76px; }
+    .arrow svg { position: absolute; left: 6px; top: 26px; }
+
+    /* Workspace */
+    .panel { position: absolute; left: 96px; top: 426px; width: 1728px; height: 480px; border: 2px solid var(--line); border-radius: 24px; background: #fff; }
+    .divider { position: absolute; left: 864px; top: 30px; bottom: 30px; width: 2px; background: var(--line); }
+    .col { position: absolute; top: 30px; width: 792px; height: 420px; }
+    .col.left { left: 36px; }
+    .col.right { left: 900px; }
+    .layer { position: absolute; inset: 0; }
+
+    .sec { position: absolute; left: 0; width: 792px; height: 104px; }
+    .sec .state { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; border: 2px solid var(--line); border-radius: 16px; font-size: 32px; font-weight: 600; color: var(--body); background: #fff; }
+    .sec .picked { background: var(--soft); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+    .routed { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 700; color: var(--accent); }
+    .scan { position: absolute; left: -7px; width: 806px; height: 118px; border: 4px solid var(--accent); border-radius: 22px; }
+
+    .ev { position: absolute; left: 0; width: 792px; border: 2px solid var(--line); border-radius: 16px; background: #fff; }
+    .ev .head { position: absolute; left: 20px; right: 20px; top: 16px; height: 48px; display: flex; align-items: center; gap: 16px; }
+    .rank { display: flex; flex: none; width: 48px; height: 48px; align-items: center; justify-content: center; border-radius: 50%; background: var(--accent); color: #fff; font-size: 26px; font-weight: 800; }
+    .ev .title { flex: 1; font-size: 30px; font-weight: 700; letter-spacing: -.01em; }
+    .tag { position: relative; display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 12px; background: var(--wash); color: var(--body); font-size: 24px; font-weight: 600; white-space: nowrap; }
+    .ring { position: absolute; inset: -3px; border: 3px solid var(--accent); border-radius: 14px; }
+    .cells { position: absolute; left: 20px; right: 20px; top: 80px; display: flex; gap: 12px; }
+    .cell { position: relative; flex: 1; height: 80px; padding: 10px 16px; border-radius: 12px; background: var(--wash); }
+    .cell .hl { position: absolute; inset: 0; border: 3px solid var(--accent); border-radius: 12px; background: rgba(22, 138, 131, .12); }
+    .cell .k { position: relative; font-size: 20px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
+    .cell .v { position: relative; margin-top: 2px; font-size: 27px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+    .skel { position: absolute; left: 0; height: 22px; border-radius: 11px; background: var(--wash); }
+    .answer { position: absolute; left: 0; top: 46px; width: 792px; font-size: 30px; font-weight: 500; line-height: 44px; color: var(--ink); }
+    .answer .numspan { border-radius: 7px; padding: 2px 0; white-space: nowrap; }
+    .cites { position: absolute; left: 0; top: 196px; display: flex; align-items: center; gap: 14px; }
+    .cite { position: relative; display: inline-flex; align-items: center; height: 46px; padding: 0 16px; border: 2px solid var(--line); border-radius: 12px; font-size: 24px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+    .cite .ring { border-radius: 14px; }
+    .checks { position: absolute; left: 0; top: 266px; width: 792px; }
+    .check { position: relative; display: flex; align-items: center; gap: 16px; height: 50px; font-size: 26px; font-weight: 500; white-space: nowrap; }
+    .check .box { position: relative; flex: none; width: 34px; height: 34px; }
+    .check .box > * { position: absolute; inset: 0; border-radius: 50%; }
+    .check .todo { border: 3px solid var(--line); }
+    .check .ok { display: flex; align-items: center; justify-content: center; background: var(--accent); }
+    .check .txt { position: relative; }
+    .check .txt .on { position: absolute; left: 0; top: 0; color: var(--ink); }
+    .check .txt .off { color: var(--faint); }
+    .pass { position: absolute; right: 0; top: -8px; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px 0 14px; border-radius: 22px; background: var(--accent); color: #fff; font-size: 23px; font-weight: 700; white-space: nowrap; transform-origin: right center; }
+    .halo { position: absolute; left: 882px; top: 14px; width: 830px; height: 452px; border: 3px solid var(--accent); border-radius: 18px; background: rgba(22, 138, 131, .045); }
+
+    .caption { position: absolute; left: 96px; right: 96px; top: 926px; text-align: center; font-size: 38px; font-weight: 500; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+    footer { position: absolute; left: 96px; right: 96px; top: 1024px; text-align: center; font-size: 21px; color: var(--muted); white-space: nowrap; }
   </style>
 </head>
 <body>
   <main>
-    <div class="kicker">ClinicBot <span class="accent">| method · guideline-structured RAG</span></div>
-    <h1>Make clinical answers <span class="accent">traceable</span>, not just plausible.</h1>
+    <div class="kicker">ClinicBot · Method</div>
+    <h1>Every clinical answer <span class="accent">traces back</span> to the guideline</h1>
 
-    <section class="card question">
-      <div class="label">Clinician question</div>
-      <div class="body">A 45-year-old man has a fasting glucose of <b>130 mg/dL</b>. What should I do next?</div>
-    </section>
-    <section class="card guideline">
-      <div class="label">Structured guideline</div>
-      <ul><li>Diagnosis &amp; Classification</li><li>Recommendations</li><li>Diagnostic criteria tables</li><li>Supporting narrative</li></ul>
+    <section class="query">
+      <div id="queryGlow" class="glow"></div>
+      <div class="caps">Clinician query</div>
+      <div id="qtext" class="qtext"></div>
     </section>
 
-    <div id="wire1" class="wire"></div><div id="wire2" class="wire"></div><div id="wire3" class="wire"></div>
-    <section id="stage1" class="card stage"><span class="stage-num">1</span><h2>Route the question</h2><p class="body">An LLM-based classifier maps the question to <b>Diagnosis &amp; Classification of Diabetes</b>.</p></section>
-    <section id="stage2" class="card stage"><span class="stage-num">2</span><h2>Prioritize evidence</h2><div class="pill-row"><span class="pill">1 Recommendations</span><span class="pill">2 Criteria tables</span><span class="pill">3 Supporting text</span></div></section>
-    <section id="stage3" class="card stage"><span class="stage-num">3</span><h2>Validate every claim</h2><div class="check"><b>Claim</b> - recommendation ID &nbsp; <b>Number</b> - exact table value &nbsp; <b>No evidence</b> - refuse</div></section>
+    <div id="pipe"></div>
 
-    <section id="answer" class="card answer"><div class="label">ClinicBot answer + citations</div><div class="answer-copy">FPG of <b>130 mg/dL</b> indicates impaired fasting glucose (prediabetes).<br>Confirm the diagnosis with an <b>A1C test</b> or <b>2-hour OGTT</b>.</div><div class="trace"><strong>Supporting evidence</strong><br>Recommendation 2.1a · diagnostic criteria table · source attribution preserved</div></section>
+    <section class="panel">
+      <div id="halo" class="halo"></div>
+      <div class="divider"></div>
+
+      <div class="col left">
+        <div id="secs" class="layer">
+          <div class="caps">Guideline sections · ADA 2025</div>
+          <div class="sec" style="top:50px"><div class="state">Screening and Prevention</div></div>
+          <div class="sec" style="top:170px">
+            <div class="state">Diagnosis &amp; Screening</div>
+            <div id="picked" class="state picked">Diagnosis &amp; Screening<span class="routed"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M5 13.5l5.2 5.2L21 8" fill="none" stroke="#168a83" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>routed here</span></div>
+          </div>
+          <div class="sec" style="top:290px"><div class="state">Management of Diabetes in Pregnancy</div></div>
+          <div id="scan" class="scan"></div>
+        </div>
+
+        <div id="bundle" class="layer">
+          <div class="caps">Evidence bundle · Diagnosis &amp; Screening</div>
+          <div id="ev1" class="ev" style="top:50px;height:80px">
+            <div class="head"><span class="rank">1</span><span class="title">Recommendation</span><span class="tag">ADA Rec 2.5 · Grade B<span class="ring cite-ring"></span></span></div>
+          </div>
+          <div id="ev2" class="ev" style="top:142px;height:176px">
+            <div class="head"><span class="rank">2</span><span class="title">Criteria table</span><span class="tag">Table 2.1<span class="ring cite-ring"></span></span></div>
+            <div class="cells">
+              <div class="cell"><div class="hl" data-k="fpg"></div><div class="k">FPG</div><div class="v">100–125 mg/dL</div></div>
+              <div class="cell"><div class="hl" data-k="ogtt"></div><div class="k">2-HR OGTT</div><div class="v">140–199 mg/dL</div></div>
+              <div class="cell"><div class="hl" data-k="a1c"></div><div class="k">A1C</div><div class="v">5.7–6.4%</div></div>
+            </div>
+          </div>
+          <div id="ev3" class="ev" style="top:330px;height:80px">
+            <div class="head"><span class="rank" style="background:#8fbfba">3</span><span class="title">Supporting text</span><span class="tag">narrative</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col right">
+        <div id="answerLabel" class="caps">Concise answer</div>
+        <div id="pass" class="pass"><svg width="24" height="24" viewBox="0 0 26 26"><path d="M5 13.5l5.2 5.2L21 8" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Pass · shown to the clinician</div>
+        <div id="skeleton">
+          <div class="skel" style="top:58px;width:792px"></div>
+          <div class="skel" style="top:102px;width:740px"></div>
+          <div class="skel" style="top:146px;width:470px"></div>
+        </div>
+        <div id="answer" class="answer"></div>
+        <div class="cites">
+          <span id="citeLabel" class="caps">Citations</span>
+          <span id="cite1" class="cite">ADA Rec 2.5 (Grade B)<span class="ring cite-ring"></span></span>
+          <span id="cite2" class="cite">Table 2.1<span class="ring cite-ring"></span></span>
+        </div>
+        <div id="checks" class="checks"></div>
+      </div>
+    </section>
+
     <div id="caption" class="caption"></div>
-    <footer>ClinicBot paper, Figure 1 and Section 3.1 · diagram simplified from the reported architecture</footer>
+    <footer>Nananukul &amp; Kejriwal, ClinicBot, CAIS 2026 · running example and answer from Fig. 1 · routed section and evidence cards simplified for illustration</footer>
   </main>
+
   <script>
-    const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
-    const ease = (value) => { const x = clamp(value); return x * x * (3 - 2 * x); };
-    const reveal = (element, start, end, time) => { const opacity = ease((time - start) / (end - start)); element.style.opacity = opacity; element.style.transform = `translateY(${22 * (1 - opacity)}px)`; };
-    window.render = (t) => {
-      const time = Math.max(0, t);
-      const stage1 = document.getElementById("stage1");
-      const stage2 = document.getElementById("stage2");
-      const stage3 = document.getElementById("stage3");
-      const answer = document.getElementById("answer");
-      reveal(stage1, 2.1, 3.2, time); reveal(stage2, 5.0, 6.1, time); reveal(stage3, 8.1, 9.2, time); reveal(answer, 11.5, 12.8, time);
-      ["wire1", "wire2", "wire3"].forEach((id, index) => { const wire = document.getElementById(id); const opacity = ease((time - (index * 3.0 + 2.9)) / .8); wire.style.opacity = opacity; wire.style.transform = `scaleX(${clamp((time - (index * 3.0 + 2.9)) / .8)})`; });
-      const caption = document.getElementById("caption");
-      caption.textContent = time < 3.5 ? "Start with the clinician's question, not a black-box answer." : time < 6.7 ? "Route the question to the guideline section that can answer it." : time < 9.8 ? "Retrieve recommendations before criteria tables, then supporting text." : time < 13.7 ? "Keep provenance, thresholds, and refusal behavior explicit." : "The final answer is concise, cited, and traceable to the guideline.";
+    // ---------- deterministic helpers: everything is a pure function of t ----------
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+    const easeOut = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+    const ramp = (t, start, dur) => ease((t - start) / dur);
+    const keyframes = (t, frames) => {
+      if (t <= frames[0][0]) return frames[0][1];
+      for (let i = 1; i < frames.length; i += 1) {
+        if (t <= frames[i][0]) {
+          const [t0, v0] = frames[i - 1];
+          const [t1, v1] = frames[i];
+          return v0 + (v1 - v0) * ease((t - t0) / (t1 - t0));
+        }
+      }
+      return frames[frames.length - 1][1];
     };
+    const $ = (id) => document.getElementById(id);
+    const show = (el, opacity) => { el.style.opacity = opacity; };
+    const pop = (el, t, start, dur = 0.4) => {
+      const x = clamp((t - start) / dur);
+      el.style.opacity = ease(x * 1.6);
+      el.style.transform = `scale(${0.86 + 0.14 * easeOut(x) + 0.05 * Math.sin(Math.PI * x) * (1 - x)})`;
+    };
+    const slideIn = (el, t, start, dur = 0.6) => {
+      const x = easeOut((t - start) / dur);
+      el.style.opacity = ease((t - start) / (dur * 0.7));
+      el.style.transform = `translateX(${-44 * (1 - x)}px)`;
+    };
+
+    // Typed text keeps its final layout: untyped characters are present but transparent.
+    const makeTyped = (host, segments) => {
+      const parts = segments.map((segment) => {
+        const wrap = document.createElement("span");
+        if (segment.k) { wrap.className = "numspan"; wrap.dataset.k = segment.k; }
+        const shown = document.createElement("span");
+        const caret = document.createElement("span");
+        caret.className = "caret";
+        const ghost = document.createElement("span");
+        ghost.className = "ghost";
+        wrap.append(shown, caret, ghost);
+        host.append(wrap);
+        return { text: segment.text, shown, caret, ghost };
+      });
+      const total = segments.reduce((sum, segment) => sum + segment.text.length, 0);
+      return {
+        total,
+        set(count, caretOn) {
+          let left = count;
+          let caretPlaced = false;
+          parts.forEach((part, index) => {
+            const take = clamp(left, 0, part.text.length);
+            left -= take;
+            part.shown.textContent = part.text.slice(0, take);
+            part.ghost.textContent = part.text.slice(take);
+            const here = caretOn && !caretPlaced && (take < part.text.length || index === parts.length - 1);
+            part.caret.style.display = here ? "inline-block" : "none";
+            if (here) caretPlaced = true;
+          });
+        },
+      };
+    };
+
+    // ---------- content (query and answer are the running example in Figure 1) ----------
+    const query = makeTyped($("qtext"), [{ text: "Patient has fasting plasma glucose 112 mg/dL. Which tests can confirm prediabetes, and what are the diagnostic thresholds (A1C / FPG / 2-hr OGTT)?" }]);
+    const answer = makeTyped($("answer"), [
+      { text: "Based on ADA guidelines, prediabetes is confirmed by FPG " },
+      { text: "100–125 mg/dL", k: "fpg" },
+      { text: ", 2-hr PG during 75-g OGTT " },
+      { text: "140–199 mg/dL", k: "ogtt" },
+      { text: ", or A1C " },
+      { text: "5.7–6.4%", k: "a1c" },
+      { text: "." },
+    ]);
+
+    const STAGES = ["Route", "Retrieve", "Generate", "Validate"];
+    const CHECK_SVG = '<svg width="22" height="22" viewBox="0 0 26 26"><path d="M5 13.5l5.2 5.2L21 8" fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const chips = STAGES.map((name, index) => {
+      const chip = document.createElement("div");
+      chip.className = "chip";
+      chip.style.left = `${96 + index * 444}px`;
+      chip.innerHTML = `<div class="state idle"><span class="num">${index + 1}</span>${name}</div><div class="state active"><span class="num">${index + 1}</span>${name}</div><div class="state done"><span class="num">${CHECK_SVG}</span>${name}</div>`;
+      $("pipe").append(chip);
+      return { idle: chip.children[0], active: chip.children[1], done: chip.children[2] };
+    });
+    const arrows = [0, 1, 2].map((index) => {
+      const arrow = document.createElement("div");
+      arrow.className = "arrow";
+      arrow.style.left = `${96 + 396 + index * 444}px`;
+      const path = "M2 12h28M22 4l9 8-9 8";
+      arrow.innerHTML = `<svg width="36" height="24" viewBox="0 0 36 24"><path d="${path}" fill="none" stroke="#c3ccd2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><svg width="36" height="24" viewBox="0 0 36 24"><path d="${path}" fill="none" stroke="#168a83" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      $("pipe").append(arrow);
+      return arrow.children[1];
+    });
+
+    const CHECKS = [
+      "Every claim cites a recommendation or table row",
+      "Numeric thresholds match the evidence exactly",
+      "Evidence is sufficient, so no refusal",
+    ];
+    const checks = CHECKS.map((text) => {
+      const row = document.createElement("div");
+      row.className = "check";
+      row.innerHTML = `<span class="box"><span class="todo"></span><span class="ok">${CHECK_SVG}</span></span><span class="txt"><span class="off">${text}</span><span class="on">${text}</span></span>`;
+      $("checks").append(row);
+      return { ok: row.querySelector(".ok"), on: row.querySelector(".on") };
+    });
+
+    const BEATS = [0, 3, 6.5, 10.5, 14, 17.5, 20];
+    const CAPTIONS = [
+      "A clinician asks about a patient’s fasting glucose.",
+      "First, an LLM router picks the one guideline section that applies.",
+      "Evidence is ordered by clinical authority, not by text similarity.",
+      "The answer is written only from that evidence.",
+      "Each claim needs a citation, and each number must match exactly.",
+      "The clinician sees an answer that traces back to the guideline.",
+    ];
+    const citeRings = [...document.querySelectorAll(".cite-ring")];
+    const highlight = (key, amount) => {
+      document.querySelector(`.hl[data-k="${key}"]`).style.opacity = amount;
+      document.querySelector(`.numspan[data-k="${key}"]`).style.backgroundColor = `rgba(22, 138, 131, ${0.2 * amount})`;
+    };
+
+    window.render = (time) => {
+      const t = Math.max(0, time);
+
+      // Beat 0: the question is typed in.
+      query.set(Math.floor(query.total * clamp((t - 0.35) / 2.0)), t > 0.2 && t < 2.75);
+      show($("queryGlow"), ramp(t, 0.1, 0.3) * (1 - ramp(t, 2.8, 0.4)));
+
+      // Pipeline chips: idle -> active -> done.
+      chips.forEach((chip, index) => {
+        const active = Math.min(ramp(t, BEATS[index + 1], 0.3), 1 - ramp(t, BEATS[index + 2], 0.3));
+        const done = ramp(t, BEATS[index + 2], 0.3);
+        show(chip.active, active);
+        show(chip.done, done * (1 - active));
+        show(chip.idle, 1 - Math.max(active, done));
+      });
+      arrows.forEach((arrow, index) => show(arrow, ramp(t, BEATS[index + 2] - 0.15, 0.35)));
+
+      // Beat 1: route to one guideline section.
+      show($("secs"), (0.4 + 0.6 * ramp(t, 2.9, 0.4)) * (1 - ramp(t, 6.45, 0.35)));
+      const scan = $("scan");
+      scan.style.top = `${keyframes(t, [[3.9, 43], [4.3, 163], [4.75, 163], [5.15, 283], [5.5, 283], [5.9, 163]])}px`;
+      show(scan, ramp(t, 3.2, 0.25) * (1 - ramp(t, 6.0, 0.3)));
+      show($("picked"), ramp(t, 5.9, 0.3));
+
+      // Beat 2: evidence arrives in priority order.
+      show($("bundle"), ramp(t, 6.75, 0.3));
+      slideIn($("ev1"), t, 7.1);
+      slideIn($("ev2"), t, 8.0);
+      slideIn($("ev3"), t, 8.9);
+
+      // Beat 3: the answer is generated from the bundle.
+      show($("answerLabel"), 0.5 + 0.5 * ramp(t, 10.5, 0.3));
+      show($("skeleton"), 1 - ramp(t, 10.55, 0.35));
+      answer.set(Math.floor(answer.total * clamp((t - 10.95) / 2.1)), t > 10.8 && t < 13.2);
+      show($("answer"), ramp(t, 10.8, 0.15));
+      show($("citeLabel"), ramp(t, 13.1, 0.25));
+      pop($("cite1"), t, 13.2);
+      pop($("cite2"), t, 13.45);
+
+      // Beat 4: validation.
+      show($("checks"), ramp(t, 14.0, 0.3));
+      citeRings.forEach((ring) => show(ring, ramp(t, 14.3, 0.3) * (1 - 0.45 * ramp(t, 15.0, 0.4))));
+      highlight("fpg", ramp(t, 15.0, 0.3));
+      highlight("ogtt", ramp(t, 15.3, 0.3));
+      highlight("a1c", ramp(t, 15.6, 0.3));
+      [14.75, 16.05, 16.85].forEach((start, index) => {
+        pop(checks[index].ok, t, start, 0.35);
+        show(checks[index].on, ramp(t, start, 0.25));
+      });
+
+      // Beat 5: pass, and the clinician sees it.
+      pop($("pass"), t, 17.7, 0.45);
+      show($("halo"), ramp(t, 17.6, 0.45));
+
+      // Caption: one line per beat.
+      let beat = 0;
+      while (beat < CAPTIONS.length - 1 && t >= BEATS[beat + 1]) beat += 1;
+      const caption = $("caption");
+      caption.textContent = CAPTIONS[beat];
+      const fadeOut = beat < CAPTIONS.length - 1 ? 1 - ramp(t, BEATS[beat + 1] - 0.22, 0.2) : 1;
+      show(caption, Math.min(ramp(t, BEATS[beat] + 0.02, 0.25), fadeOut));
+    };
+
+    ["400", "500", "600", "700", "800"].forEach((weight) => { if (document.fonts) document.fonts.load(`${weight} 30px Inter`); });
     window.render(0);
   </script>
 </body>

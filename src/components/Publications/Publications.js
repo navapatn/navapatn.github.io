@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import ReactDOM from "react-dom";
+import { FaPlay, FaTimes } from "react-icons/fa";
 import "./Publications.css";
 import { PUBLICATIONS } from "../../Util/data";
 import { trackOutboundLink } from "../../Util/analytics";
@@ -81,6 +83,102 @@ const formatAuthors = (authors) =>
     );
   });
 
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Separate player for a paper's preview clips. It opens over the page from the
+// card's "Preview" button and never touches the card's own image.
+const ResearchPlayer = ({ paper, onClose }) => {
+  const [clipIndex, setClipIndex] = useState(0);
+  const closeRef = useRef(null);
+  const clips = paper.preview;
+  const clip = clips[clipIndex];
+
+  useEffect(() => {
+    const opener = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKeyDown);
+    if (closeRef.current) closeRef.current.focus();
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+      if (opener && typeof opener.focus === "function") opener.focus();
+    };
+  }, [onClose]);
+
+  return ReactDOM.createPortal(
+    <div className="research-player-backdrop" onClick={onClose}>
+      <div
+        className="research-player"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Preview of ${paper.name}`}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="research-player-header">
+          <p className="research-player-title">{paper.name}</p>
+          <button
+            ref={closeRef}
+            type="button"
+            className="research-player-close"
+            aria-label="Close preview"
+            onClick={onClose}
+          >
+            <FaTimes aria-hidden="true" />
+          </button>
+        </div>
+        <video
+          key={clip.src}
+          className="research-player-video"
+          src={clip.src}
+          poster={clip.poster}
+          controls
+          autoPlay={!prefersReducedMotion()}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-label={`${clip.label} animation for ${paper.name}`}
+        />
+        <div className="research-player-footer">
+          {clips.length > 1 ? (
+            <div className="research-player-clips" role="tablist" aria-label="Preview clips">
+              {clips.map((item, index) => (
+                <button
+                  key={item.src}
+                  type="button"
+                  role="tab"
+                  aria-selected={index === clipIndex}
+                  className={`research-player-clip ${index === clipIndex ? "is-active" : ""}`}
+                  onClick={() => setClipIndex(index)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <span />
+          )}
+          {paper.website ? (
+            <a className="research-player-more" href={paper.website}>
+              Read the research note
+            </a>
+          ) : null}
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+};
+
 const sortResearch = (papers, groupBy, activeGroup) =>
   [...papers].sort((left, right) => {
     if (groupBy === "selected" && activeGroup === "selected") {
@@ -137,6 +235,8 @@ const Publications = () => {
   const [activeGroup, setActiveGroup] = useState("selected");
   const [isGroupMenuOpen, setIsGroupMenuOpen] = useState(false);
   const [previewGroupBy, setPreviewGroupBy] = useState(null);
+  const [playerPaper, setPlayerPaper] = useState(null);
+  const closePlayer = useCallback(() => setPlayerPaper(null), []);
   const displayedGroupBy = previewGroupBy || groupBy;
   const groups = getGroups(displayedGroupBy);
   const selectedGroup =
@@ -242,6 +342,17 @@ const Publications = () => {
                     {new Date(paper.date).getFullYear()}
                   </div>
                 )}
+                {paper.preview && paper.preview.length > 0 ? (
+                  <button
+                    type="button"
+                    className="research-preview-button"
+                    aria-label={`Play preview of ${paper.name}`}
+                    onClick={() => setPlayerPaper(paper)}
+                  >
+                    <FaPlay aria-hidden="true" />
+                    Preview
+                  </button>
+                ) : null}
               </div>
               <div className="research-entry-content">
                 {paper.link ? (
@@ -280,6 +391,7 @@ const Publications = () => {
           );
         })}
       </div>
+      {playerPaper ? <ResearchPlayer paper={playerPaper} onClose={closePlayer} /> : null}
     </section>
   );
 };

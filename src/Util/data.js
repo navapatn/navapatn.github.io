@@ -152,6 +152,19 @@ export const PUBLICATIONS = [
     authors: "N.Nananukul, M.Kejriwal",
     link: "https://dl.acm.org/doi/10.1145/3786335.3813224",
     image: publicationImage("clinicbot.png"),
+    // Clips for the card's "Preview" button. They open in a separate player.
+    preview: [
+      {
+        label: "Method",
+        src: publicationImage("clinicbot/clinicbot-method.mp4?v=2"),
+        poster: publicationImage("clinicbot/clinicbot-method.png?v=2"),
+      },
+      {
+        label: "Results",
+        src: publicationImage("clinicbot/clinicbot-results.mp4?v=2"),
+        poster: publicationImage("clinicbot/clinicbot-results.png?v=2"),
+      },
+    ],
     website: `${publicUrl}/clinicbot.html`,
     tags: ["AI in Healthcare", "Large Language Models"],
     publicationType: "paper-conference",

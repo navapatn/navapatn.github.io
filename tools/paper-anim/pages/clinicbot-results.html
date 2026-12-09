@@ -4,63 +4,199 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=1920, height=1080">
   <title>ClinicBot results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=block" rel="stylesheet">
   <style>
-    :root { --ink: #17212b; --muted: #66727d; --line: #dce3e6; --card: #ffffff; --accent: #168a83; --soft: #eaf6f4; --warm: #f0a768; }
+    :root {
+      --ink: #16212b; --body: #3c4954; --muted: #6b7783; --faint: #a9b3ba;
+      --line: #d9e0e4; --wash: #eef1f3; --accent: #168a83; --accent-ink: #0f6660; --soft: #e6f4f2;
+      --minor: #8ccbc5; --wrong: #d9772f;
+    }
     * { box-sizing: border-box; }
-    html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #fbfbfa; color: var(--ink); font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    main { position: relative; width: 100%; height: 100%; padding: 58px 92px; }
-    .kicker { color: var(--muted); font-size: 25px; letter-spacing: .11em; text-transform: uppercase; }
-    h1 { width: 1300px; margin: 18px 0 0; font-size: 54px; line-height: 1.08; letter-spacing: -.035em; }
+    html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #ffffff; color: var(--ink); font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+    main { position: relative; width: 1920px; height: 1080px; }
     .accent { color: var(--accent); }
-    .chart { position: absolute; left: 92px; top: 270px; width: 920px; height: 515px; padding: 30px 34px; border: 2px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 10px 24px rgba(23, 33, 43, .05); }
-    .chart h2 { margin: 0; font-size: 27px; }
-    .chart-subtitle { margin-top: 8px; color: var(--muted); font-size: 20px; }
-    .bar-row { display: grid; grid-template-columns: 240px 1fr 110px; align-items: center; gap: 18px; margin-top: 32px; font-size: 21px; }
-    .bar-label { color: #3c4954; font-weight: 700; }
-    .bar-track { height: 34px; overflow: hidden; border-radius: 9px; background: #edf0f0; }
-    .bar-fill { width: 0; height: 100%; border-radius: 9px; background: var(--accent); }
-    .bar-row:nth-of-type(4) .bar-fill { background: var(--warm); }
-    .bar-row:nth-of-type(5) .bar-fill { background: #b7c1c5; }
-    .bar-value { color: var(--ink); font-size: 22px; font-weight: 800; text-align: right; }
-    .stat { position: absolute; right: 92px; width: 650px; min-height: 145px; padding: 27px 30px; border: 2px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 10px 24px rgba(23, 33, 43, .05); opacity: 0; transform: translateY(22px); }
-    #stat1 { top: 270px; } #stat2 { top: 447px; } #stat3 { top: 690px; }
-    .stat-label { color: var(--muted); font-size: 18px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-    .stat-value { margin-top: 10px; color: var(--ink); font-size: 29px; font-weight: 750; line-height: 1.2; }
-    .stat-detail { margin-top: 8px; color: #3c4954; font-size: 20px; line-height: 1.35; }
-    .caption { position: absolute; left: 92px; right: 92px; bottom: 83px; color: var(--ink); font-size: 31px; font-weight: 600; letter-spacing: -.015em; }
-    footer { position: absolute; right: 92px; bottom: 35px; color: var(--muted); font-size: 16px; }
+    .caps { font-size: 22px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+
+    .kicker { position: absolute; left: 96px; top: 52px; font-size: 28px; font-weight: 600; color: var(--muted); }
+    h1 { position: absolute; left: 96px; top: 92px; margin: 0; font-size: 56px; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
+
+    /* One tile per evaluation question */
+    .tile { position: absolute; width: 100px; height: 100px; }
+    .tile > div { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 18px; }
+    .tile .blank { background: var(--wash); color: var(--faint); font-size: 24px; font-weight: 700; }
+    .tile .full { background: var(--accent); }
+    .tile .minor { background: #d5eeeb; border: 3px solid var(--minor); }
+    .tile .wrong { background: var(--wrong); }
+
+    /* Summary block */
+    .summary { position: absolute; left: 1290px; top: 210px; width: 534px; height: 328px; border: 2px solid var(--line); border-radius: 24px; background: #fff; }
+    .summary .glow { position: absolute; inset: -2px; border: 3px solid var(--accent); border-radius: 24px; background: rgba(22, 138, 131, .05); }
+    .summary .layer { position: absolute; inset: 0; padding: 30px 34px; }
+    .set-row { display: flex; align-items: center; gap: 22px; margin-top: 14px; }
+    .set-num { font-size: 104px; font-weight: 800; line-height: 1; letter-spacing: -.04em; }
+    .set-what { font-size: 28px; font-weight: 600; line-height: 36px; color: var(--ink); }
+    .set-src { margin-top: 22px; font-size: 24px; line-height: 34px; color: var(--muted); white-space: nowrap; }
+    .set-src b { font-weight: 600; color: var(--body); }
+    .total { margin-top: 4px; font-size: 138px; font-weight: 800; line-height: 1.05; letter-spacing: -.05em; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .total-sub { margin-top: 2px; font-size: 25px; font-weight: 500; line-height: 34px; color: var(--body); white-space: nowrap; }
+
+    /* Breakdown cards */
+    .card { position: absolute; top: 580px; width: 544px; height: 290px; }
+    .card .frame { position: absolute; inset: 0; border: 2px solid var(--line); border-radius: 24px; background: #fff; }
+    .card .glow { position: absolute; inset: 0; border: 3px solid var(--accent); border-radius: 24px; background: rgba(22, 138, 131, .05); }
+    .card .inner { position: absolute; inset: 0; padding: 28px 30px; }
+    .card .name { display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 600; color: var(--body); white-space: nowrap; }
+    .card .swatch { flex: none; width: 24px; height: 24px; border-radius: 7px; }
+    .card .figures { display: flex; align-items: baseline; justify-content: space-between; margin-top: 14px; }
+    .card .count { font-size: 100px; font-weight: 800; line-height: 1.1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+    .card .count small { margin-left: 10px; font-size: 44px; font-weight: 600; letter-spacing: -.02em; color: var(--muted); }
+    .card .pct { font-size: 60px; font-weight: 800; letter-spacing: -.03em; }
+    .card .track { position: absolute; left: 30px; right: 30px; bottom: 30px; height: 24px; border-radius: 12px; background: var(--wash); overflow: hidden; }
+    .card .fill { height: 100%; border-radius: 12px; }
+    .plus { position: absolute; left: 632px; top: 693px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--accent); color: #fff; font-size: 46px; font-weight: 700; line-height: 1; }
+
+    .caption { position: absolute; left: 96px; right: 96px; top: 926px; text-align: center; font-size: 38px; font-weight: 500; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+    footer { position: absolute; left: 96px; right: 96px; top: 1024px; text-align: center; font-size: 21px; color: var(--muted); white-space: nowrap; }
   </style>
 </head>
 <body>
   <main>
-    <div class="kicker">ClinicBot <span class="accent">| results · 30 diabetes-related questions</span></div>
-    <h1><span class="accent">96% combined accuracy</span> across the evaluation set.</h1>
-    <section class="chart">
-      <h2>Response quality</h2><div class="chart-subtitle">Manually curated questions from two independent sources</div>
-      <div class="bar-row"><div class="bar-label">Fully correct</div><div class="bar-track"><div id="bar1" class="bar-fill"></div></div><div class="bar-value">19 / 30 · 63%</div></div>
-      <div class="bar-row"><div class="bar-label">Minor incomplete details</div><div class="bar-track"><div id="bar2" class="bar-fill"></div></div><div class="bar-value">10 / 30 · 33%</div></div>
-      <div class="bar-row"><div class="bar-label">Incorrect</div><div class="bar-track"><div id="bar3" class="bar-fill"></div></div><div class="bar-value">1 / 30 · 3%</div></div>
+    <div class="kicker">ClinicBot · Results</div>
+    <h1>How ClinicBot answered <span class="accent">30 diabetes questions</span></h1>
+
+    <div id="tiles"></div>
+
+    <section class="summary">
+      <div id="summaryGlow" class="glow"></div>
+      <div id="setLayer" class="layer">
+        <div class="caps">Evaluation set</div>
+        <div class="set-row"><div class="set-num">30</div><div class="set-what">manually curated<br>diabetes questions</div></div>
+        <div class="set-src"><b>Sources:</b> Hugging Face Diabetes QA<br>and the diabetes.co.uk webboard</div>
+      </div>
+      <div id="totalLayer" class="layer">
+        <div class="caps">Combined accuracy</div>
+        <div class="total"><span id="totalNum">0</span>%</div>
+        <div class="total-sub">63% fully correct<br>+ 33% with minor details incomplete</div>
+      </div>
     </section>
-    <section id="stat1" class="stat"><div class="stat-label">Evaluation set</div><div class="stat-value">30 manually curated questions</div><div class="stat-detail">Diabetes-related questions spanning the evaluation set.</div></section>
-    <section id="stat2" class="stat"><div class="stat-label">Two independent sources</div><div class="stat-value">Hugging Face Diabetes QA + diabetes.co.uk</div><div class="stat-detail">The paper evaluates both a dataset and a medical webboard source.</div></section>
-    <section id="stat3" class="stat"><div class="stat-label">Complementary use cases</div><div class="stat-value">Guideline-grounded QA + diabetes risk assessment</div><div class="stat-detail">The risk assessment interface uses 7 key inputs.</div></section>
+
+    <div id="cards"></div>
+    <div id="plus" class="plus"><span style="margin-top:-6px">+</span></div>
+
     <div id="caption" class="caption"></div>
-    <footer>ClinicBot paper, Section 3.4 and Figure 2 · all values shown are reported in the paper</footer>
+    <footer>Nananukul &amp; Kejriwal, ClinicBot, CAIS 2026, Section 3.4 · every number is reported in the paper · the order of the tiles is illustrative</footer>
   </main>
+
   <script>
-    const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
-    const ease = (value) => { const x = clamp(value); return x * x * (3 - 2 * x); };
-    const reveal = (element, start, end, time) => { const opacity = ease((time - start) / (end - start)); element.style.opacity = opacity; element.style.transform = `translateY(${22 * (1 - opacity)}px)`; };
-    window.render = (t) => {
-      const time = Math.max(0, t);
-      document.getElementById("bar1").style.width = `${63 * ease((time - 1.0) / 1.4)}%`;
-      document.getElementById("bar2").style.width = `${33 * ease((time - 2.0) / 1.4)}%`;
-      document.getElementById("bar3").style.width = `${3 * ease((time - 3.0) / 1.4)}%`;
-      reveal(document.getElementById("stat1"), 4.1, 5.1, time);
-      reveal(document.getElementById("stat2"), 6.0, 7.0, time);
-      reveal(document.getElementById("stat3"), 7.9, 8.9, time);
-      document.getElementById("caption").textContent = time < 3.8 ? "Most responses were fully correct or correct with only minor omissions." : time < 5.8 ? "19 of 30 responses were fully correct." : time < 7.7 ? "10 responses had correct understanding with minor incomplete details." : time < 9.8 ? "1 response was incorrect." : "The system covered both question answering and diabetes risk assessment.";
+    // ---------- deterministic helpers: everything is a pure function of t ----------
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+    const easeOut = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+    const ramp = (t, start, dur) => ease((t - start) / dur);
+    const $ = (id) => document.getElementById(id);
+    const show = (el, opacity) => { el.style.opacity = opacity; };
+    const pop = (el, t, start, dur = 0.4) => {
+      const x = clamp((t - start) / dur);
+      el.style.opacity = ease(x * 1.6);
+      el.style.transform = `scale(${0.8 + 0.2 * easeOut(x) + 0.06 * Math.sin(Math.PI * x) * (1 - x)})`;
     };
+
+    // ---------- numbers, all from Section 3.4 of the paper ----------
+    const TOTAL = 30;
+    const GROUPS = [
+      { key: "full", name: "Fully correct", count: 19, pct: 63, color: "#168a83", start: 2.6, step: 0.095 },
+      { key: "minor", name: "Correct, minor details incomplete", count: 10, pct: 33, color: "#8ccbc5", ink: "#2f948c", start: 5.2, step: 0.13 },
+      { key: "wrong", name: "Incorrect", count: 1, pct: 3, color: "#d9772f", start: 7.5, step: 0 },
+    ];
+    const ICONS = {
+      full: '<svg width="46" height="46" viewBox="0 0 26 26"><path d="M5 13.5l5.2 5.2L21 8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      minor: '<svg width="46" height="46" viewBox="0 0 26 26"><path d="M5 13.5l5.2 5.2L21 8" fill="none" stroke="#168a83" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      wrong: '<svg width="42" height="42" viewBox="0 0 26 26"><path d="M7 7l12 12M19 7L7 19" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>',
+    };
+
+    // Tiles: 10 x 3 grid, coloured group by group.
+    const tiles = [];
+    let cursor = 0;
+    GROUPS.forEach((group) => {
+      for (let i = 0; i < group.count; i += 1) {
+        const index = cursor;
+        cursor += 1;
+        const tile = document.createElement("div");
+        tile.className = "tile";
+        tile.style.left = `${96 + (index % 10) * 114}px`;
+        tile.style.top = `${210 + Math.floor(index / 10) * 114}px`;
+        tile.innerHTML = `<div class="blank">Q${index + 1}</div><div class="${group.key}">${ICONS[group.key]}</div>`;
+        $("tiles").append(tile);
+        tiles.push({ el: tile, mark: tile.children[1], group, appear: 0.25 + index * 0.055, grade: group.start + i * group.step });
+      }
+    });
+
+    const cards = GROUPS.map((group, index) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.left = `${96 + index * 592}px`;
+      card.innerHTML = `<div class="frame"></div><div class="glow"></div><div class="inner"><div class="name"><span class="swatch" style="background:${group.color}"></span>${group.name}</div><div class="figures"><div class="count"><span class="n">0</span><small>/ ${TOTAL}</small></div><div class="pct" style="color:${group.ink || group.color}">${group.pct}%</div></div><div class="track"><div class="fill" style="background:${group.color}"></div></div></div>`;
+      $("cards").append(card);
+      return { el: card, glow: card.querySelector(".glow"), n: card.querySelector(".n"), pct: card.querySelector(".pct"), fill: card.querySelector(".fill"), group };
+    });
+
+    const BEATS = [0, 2.4, 5.0, 7.2, 9.0, 13.5];
+    const CAPTIONS = [
+      "30 manually curated diabetes questions, from two independent sources.",
+      "19 of 30 responses were fully correct.",
+      "10 more showed correct understanding, with minor details incomplete.",
+      "1 response was incorrect.",
+      "Together, that is 96% combined accuracy.",
+    ];
+
+    window.render = (time) => {
+      const t = Math.max(0, time);
+      const finale = ramp(t, 9.0, 0.5);
+
+      // Tiles pop in, then get graded group by group.
+      tiles.forEach((tile) => {
+        pop(tile.el, t, tile.appear, 0.35);
+        const graded = clamp((t - tile.grade) / 0.3);
+        tile.mark.style.opacity = ease(graded * 1.5);
+        tile.mark.style.transform = `scale(${0.7 + 0.3 * easeOut(graded) + 0.08 * Math.sin(Math.PI * graded) * (1 - graded)})`;
+        if (tile.group.key === "wrong") tile.el.style.opacity = Number(tile.el.style.opacity) * (1 - 0.55 * finale);
+      });
+
+      // Breakdown cards count up in step with their tiles.
+      cards.forEach((card, index) => {
+        const group = card.group;
+        const appear = ramp(t, BEATS[index + 1], 0.4);
+        const counted = tiles.filter((tile) => tile.group === group && t >= tile.grade + 0.12).length;
+        const last = group.start + (group.count - 1) * group.step;
+        const smooth = group.count === 1 ? ease((t - group.start) / 0.4) : clamp((t - group.start) / (last - group.start + 0.2));
+        card.n.textContent = counted;
+        card.fill.style.width = `${group.pct * smooth}%`;
+        show(card.pct, ramp(t, last + 0.25, 0.3));
+        const dim = group.key === "wrong" ? 1 - 0.55 * finale : 1;
+        // Cards wait dimmed until their group is graded.
+        card.el.style.opacity = ramp(t, 0.6, 0.6) * (0.38 + 0.62 * appear) * dim;
+        show(card.glow, group.key === "wrong" ? 0 : finale);
+      });
+      pop($("plus"), t, 9.15, 0.4);
+
+      // Summary block: evaluation set first, combined accuracy at the end.
+      show($("setLayer"), ramp(t, 0.5, 0.5) * (1 - ramp(t, 9.0, 0.35)));
+      show($("totalLayer"), ramp(t, 9.3, 0.4));
+      show($("summaryGlow"), ramp(t, 9.3, 0.4));
+      $("totalNum").textContent = Math.round(96 * easeOut((t - 9.4) / 1.3));
+
+      // Caption: one line per beat.
+      let beat = 0;
+      while (beat < CAPTIONS.length - 1 && t >= BEATS[beat + 1]) beat += 1;
+      const caption = $("caption");
+      caption.textContent = CAPTIONS[beat];
+      const fadeOut = beat < CAPTIONS.length - 1 ? 1 - ramp(t, BEATS[beat + 1] - 0.22, 0.2) : 1;
+      show(caption, Math.min(ramp(t, BEATS[beat] + 0.02, 0.25), fadeOut));
+    };
+
+    ["400", "500", "600", "700", "800"].forEach((weight) => { if (document.fonts) document.fonts.load(`${weight} 30px Inter`); });
     window.render(0);
   </script>
 </body>

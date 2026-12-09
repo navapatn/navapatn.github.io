@@ -95,6 +95,7 @@
       html { scroll-behavior: auto; }
       figure video { display: none; }
       figure .video-poster { display: block; }
+      .video-controls { display: none; }
     }
   </style>
 </head>
@@ -124,10 +125,10 @@
         <a class="paper-link" href="https://dl.acm.org/doi/10.1145/3786335.3813224" target="_blank" rel="noopener noreferrer">Read the paper at ACM Digital Library -&gt;</a>
 
         <figure>
-          <img class="video-poster" src="/media/publications/clinicbot/clinicbot-method.png" alt="Poster for the ClinicBot method animation">
-          <video class="article-video" src="/media/publications/clinicbot/clinicbot-method.mp4" poster="/media/publications/clinicbot/clinicbot-method.png" autoplay muted loop playsinline preload="metadata" aria-label="ClinicBot method animation"></video>
+          <img class="video-poster" src="/media/publications/clinicbot/clinicbot-method.png?v=2" loading="lazy" alt="ClinicBot answering a prediabetes question in four stages: route, retrieve, generate, validate">
+          <video class="article-video" src="/media/publications/clinicbot/clinicbot-method.mp4?v=2" poster="/media/publications/clinicbot/clinicbot-method.png?v=2" muted loop playsinline preload="none" aria-label="ClinicBot answering a prediabetes question in four stages: route, retrieve, generate, validate"></video>
           <div class="video-controls"><button type="button" aria-label="Pause video">||</button><input type="range" min="0" max="0" value="0" step="0.01" aria-label="Video position"><span class="video-time">0:00</span></div>
-          <figcaption><strong>Figure 1.</strong> ClinicBot routes a clinician question to the relevant guideline section, retrieves recommendations before criteria tables and supporting text, then validates claims and citations. This animation is a concise visual adaptation of the paper's system architecture.</figcaption>
+          <figcaption><strong>Figure 1.</strong> ClinicBot working through the running example from the paper's Figure 1. The question is routed to one guideline section, evidence is retrieved in priority order, the answer is written from that evidence, and every claim and number is validated before the clinician sees it. The routed section and the evidence cards are simplified for illustration.</figcaption>
         </figure>
 
         <h2 id="motivation">Why clinical answers need a trail</h2>
@@ -162,10 +163,10 @@
         </div>
 
         <figure>
-          <img class="video-poster" src="/media/publications/clinicbot/clinicbot-results.png" alt="Poster for the ClinicBot results animation">
-          <video class="article-video" src="/media/publications/clinicbot/clinicbot-results.mp4" poster="/media/publications/clinicbot/clinicbot-results.png" autoplay muted loop playsinline preload="metadata" aria-label="ClinicBot results animation"></video>
+          <img class="video-poster" src="/media/publications/clinicbot/clinicbot-results.png?v=2" loading="lazy" alt="ClinicBot evaluation: 19 of 30 responses fully correct, 10 with minor details incomplete, 1 incorrect, 96% combined accuracy">
+          <video class="article-video" src="/media/publications/clinicbot/clinicbot-results.mp4?v=2" poster="/media/publications/clinicbot/clinicbot-results.png?v=2" muted loop playsinline preload="none" aria-label="ClinicBot evaluation: 19 of 30 responses fully correct, 10 with minor details incomplete, 1 incorrect, 96% combined accuracy"></video>
           <div class="video-controls"><button type="button" aria-label="Pause video">||</button><input type="range" min="0" max="0" value="0" step="0.01" aria-label="Video position"><span class="video-time">0:00</span></div>
-          <figcaption><strong>Figure 3.</strong> Reported evaluation results across the 30-question set. The animated bars use only the counts and percentages reported in the paper.</figcaption>
+          <figcaption><strong>Figure 3.</strong> Each tile is one of the 30 evaluation questions. The counts and percentages are those reported in the paper; the order of the tiles is illustrative.</figcaption>
         </figure>
 
         <div class="note">The paper also demonstrates a diabetes risk assessment interface built around seven key inputs, including age group, biological sex, family history, blood pressure history, physical activity, and BMI-related height and weight information.</div>
@@ -198,25 +199,44 @@
       return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
     }
 
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     document.querySelectorAll(".article-video").forEach((video) => {
       const controls = video.nextElementSibling;
       const button = controls.querySelector("button");
       const seek = controls.querySelector("input");
       const time = controls.querySelector(".video-time");
+
+      // Lazy playback: nothing is downloaded until the figure scrolls into view,
+      // and the clip pauses again when it leaves. A pause the reader chose is kept.
+      let pausedByReader = false;
+      if (reducedMotion) {
+        // Poster only: the stylesheet hides the video and its controls.
+      } else if ("IntersectionObserver" in window) {
+        new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) { if (!pausedByReader) video.play().catch(() => {}); }
+            else video.pause();
+          });
+        }, { threshold: 0.35 }).observe(video);
+      } else {
+        video.play().catch(() => {});
+      }
       const update = () => {
         seek.max = video.duration || 0;
         seek.value = video.currentTime || 0;
         time.textContent = formatTime(video.currentTime);
       };
       button.addEventListener("click", () => {
-        if (video.paused) { video.play(); button.textContent = "||"; button.setAttribute("aria-label", "Pause video"); }
-        else { video.pause(); button.textContent = ">"; button.setAttribute("aria-label", "Play video"); }
+        if (video.paused) { pausedByReader = false; video.play(); }
+        else { pausedByReader = true; video.pause(); }
       });
       seek.addEventListener("input", () => { video.currentTime = Number(seek.value); });
       video.addEventListener("loadedmetadata", update);
       video.addEventListener("timeupdate", update);
-      video.addEventListener("play", () => { button.textContent = "||"; });
-      video.addEventListener("pause", () => { button.textContent = ">"; });
+      video.addEventListener("play", () => { button.textContent = "||"; button.setAttribute("aria-label", "Pause video"); });
+      video.addEventListener("pause", () => { button.textContent = ">"; button.setAttribute("aria-label", "Play video"); });
+      if (video.paused) { button.textContent = ">"; button.setAttribute("aria-label", "Play video"); }
     });
 
     const sections = [...document.querySelectorAll("article h2[id]")];

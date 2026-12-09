@@ -164,6 +164,7 @@
 }
 
 .research-image-wrap {
+  position: relative;
   min-height: 188px;
   border-right: 1px solid var(--border-color);
   background: #ffffff;
@@ -185,6 +186,176 @@
 
 .research-entry:hover .research-image {
   transform: scale(1.025);
+}
+
+.research-preview-button {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.34rem 0.65rem;
+  border: 1px solid rgba(23, 50, 71, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #193142;
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(22, 36, 45, 0.12);
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.research-preview-button svg {
+  font-size: 0.6rem;
+}
+
+.research-preview-button:hover,
+.research-preview-button:focus-visible {
+  border-color: #193142;
+  background: #193142;
+  color: #ffffff;
+}
+
+.research-preview-button:focus-visible {
+  outline: 2px solid var(--fourth-color);
+  outline-offset: 2px;
+}
+
+.research-player-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(9, 16, 22, 0.82);
+  animation: research-player-in 160ms ease;
+}
+
+@keyframes research-player-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.research-player {
+  /* As wide as the window allows while the 16:9 clip still fits its height. */
+  width: min(1280px, 100%, calc((100vh - 11rem) * 16 / 9));
+  min-width: min(100%, 300px);
+  color: #f3f6f8;
+  font-family: "Geist", "IBM Plex Sans", sans-serif;
+}
+
+.research-player-header,
+.research-player-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.research-player-header {
+  margin-bottom: 0.75rem;
+}
+
+.research-player-footer {
+  margin-top: 0.75rem;
+}
+
+.research-player-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.research-player-close {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  background: transparent;
+  color: #ffffff;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.research-player-close:hover,
+.research-player-close:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.research-player-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.6rem;
+  background: #ffffff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.research-player-clips {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.research-player-clip {
+  padding: 0.4rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: transparent;
+  color: #d5dde3;
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.research-player-clip:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.research-player-clip.is-active {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #193142;
+}
+
+.research-player-more {
+  color: #d5dde3;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.research-player-more:hover {
+  color: #ffffff;
+}
+
+.research-player-close:focus-visible,
+.research-player-clip:focus-visible,
+.research-player-more:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 .research-image-fallback {
@@ -339,6 +510,16 @@
 
   .research-entry:hover .research-image {
     transform: none;
+  }
+
+  .research-preview-button,
+  .research-player-close,
+  .research-player-clip {
+    transition: none;
+  }
+
+  .research-player-backdrop {
+    animation: none;
   }
 
 }
