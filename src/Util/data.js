@@ -62,6 +62,16 @@ export const SOCIAL_LINKS = [
 
 export const NEWS = [
   {
+    date: "Dec 2026",
+    content:
+      "🎉 Our demo paper <strong>CommAgents</strong>, a multi-agent system that extracts knowledge from scientific PDFs and helps researchers promote their work with a human in the loop, is accepted at the <strong>AAAI-27 Demonstration Track</strong>. See you in Montréal this February! 🍁",
+  },
+  {
+    date: "Dec 2026",
+    content:
+      "🎉 <a href='https://arxiv.org/abs/2510.01530' target='_blank' rel='noopener noreferrer'><strong>LOGicalThought</strong></a> is accepted at the <strong>42nd ACM/SIGAPP Symposium on Applied Computing (SAC 2027)</strong> and at the <strong>IJCAI 2026 Workshop on Logical and Symbolic Reasoning</strong>!",
+  },
+  {
     date: "Oct 2026",
     content:
       "🎤 I gave talks on <strong>recursive self-refinement (RSI)</strong> at <strong>LA Tech Week</strong> and <strong>SF Tech Week</strong>.",
